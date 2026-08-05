@@ -145,7 +145,7 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
       {/* Main Container */}
       <div className="flex-1 flex flex-col h-full overflow-hidden bg-white">
         {/* Fixed Header */}
-        <header className="h-16 bg-white border-b border-[#EFE7DD] px-8 flex items-center flex-shrink-0">
+        <header className="h-16 bg-white border-b border-[#EFE7DD] pl-8 pr-12 flex items-center flex-shrink-0">
           <div className="w-full max-w-[1280px] mx-auto flex items-center justify-between">
             <h2 className="text-lg font-semibold text-[#111111]">
               CRM Dashboard
