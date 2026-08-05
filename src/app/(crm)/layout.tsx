@@ -16,8 +16,9 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
   const isCustomersActive = pathname.startsWith("/customers");
 
   return (
-    <div className="flex min-h-screen">
-      <aside className="w-64 bg-white border-r border-[#EFE7DD] p-6 flex flex-col justify-between">
+    <div className="flex h-screen overflow-hidden">
+      {/* Fixed Sidebar */}
+      <aside className="w-64 h-full bg-white border-r border-[#EFE7DD] p-6 flex flex-col justify-between flex-shrink-0">
         <div>
           <div className="mb-8">
             <Logo />
@@ -62,15 +63,20 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
         </div>
       </aside>
 
-      <div className="flex-1 flex flex-col">
-        <header className="h-16 bg-white border-b border-[#EFE7DD] px-8 flex items-center justify-between">
+      {/* Main Container */}
+      <div className="flex-1 flex flex-col h-full overflow-hidden bg-[#F8F2E8]">
+        {/* Fixed Header */}
+        <header className="h-16 bg-white border-b border-[#EFE7DD] px-8 flex items-center justify-between flex-shrink-0">
           <h2 className="text-lg font-semibold text-[#111111]">
             CRM Dashboard
           </h2>
         </header>
 
-        <main className="flex-1 p-8 max-w-[1440px] mx-auto w-full">
-          {children}
+        {/* Scrollable Main Content */}
+        <main className="flex-1 overflow-y-auto p-8 w-full">
+          <div className="max-w-[1280px] mx-auto">
+            {children}
+          </div>
         </main>
       </div>
     </div>
