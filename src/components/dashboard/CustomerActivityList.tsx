@@ -1,6 +1,5 @@
 "use client";
 
-import Image from "next/image";
 import { getStatusBadgeStyles } from "../../lib/badge-styles";
 import { CustomerActivityListProps } from "../../types/layout";
 
@@ -42,11 +41,9 @@ export function CustomerActivityList({
         >
           <div className="flex items-center gap-3">
             {cust.avatar && (
-              <Image
+              <img
                 src={cust.avatar}
                 alt={cust.name}
-                width={36}
-                height={36}
                 className="w-9 h-9 rounded-full object-cover border border-[#EFE7DD] dark:border-[#2A2A2A]"
               />
             )}
