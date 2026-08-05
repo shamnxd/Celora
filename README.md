@@ -1,6 +1,6 @@
 # Celora - Advanced CRM Dashboard
 
-Celora is a modern, high-performance Customer Relationship Management (CRM) dashboard application built with Next.js App Router, TypeScript, Tailwind CSS, TanStack Query, React Hook Form, and Zod.
+Celora is a Customer Relationship Management (CRM) dashboard application built with Next.js App Router, TypeScript, Tailwind CSS, TanStack Query, React Hook Form, and Zod.
 
 ---
 
@@ -20,24 +20,23 @@ Celora is a modern, high-performance Customer Relationship Management (CRM) dash
 ## Key Features
 
 ### 1. Overview Dashboard
-- High-level CRM statistics: Total Customers, Active Accounts, Active Leads, and Inactive Accounts.
-- Real-time customer activity timeline and quick actions.
+- CRM statistics: Total Customers, Active Accounts, Active Leads, and Inactive Accounts.
+- Customer activity timeline and quick actions.
 
 ### 2. Customer Directory & Data Table
-- Interactive data table displaying avatar, name, status badge, company, phone, and last contact date.
+- Data table displaying avatar, name, status badge, company, phone, and last contact date.
 - Multi-column sorting (Name, Email, Company, Last Contact).
-- Server-assisted pagination with configurable page size options (10, 25, 50).
+- Pagination with configurable page size options (10, 25, 50).
 - Drag-and-drop row reordering powered by @dnd-kit.
 
 ### 3. Advanced Filtering & Search
-- Real-time debounced search across Name, Email, Company, and Phone fields.
+- Debounced search across Name, Email, Company, and Phone fields.
 - Sliding Filter Sidebar with multi-select status pills, company tag dropdowns, and date range pickers.
 - Custom filter preset creation and 1-click preset restoration.
 - Keyboard shortcut: Press Cmd+K (macOS) or Ctrl+K (Windows/Linux) to toggle the Filter Sidebar.
 
 ### 4. Customer Operations & Modals
-- Unified Add and Edit Customer form modal with Zod schema inline validation.
-- Separate View Customer profile modal featuring contact details and an interactive activity notes timeline.
+- Customer form modal with Zod schema inline validation.
 - Confirmation alert dialogs for single and bulk deletion operations.
 
 ### 5. Bulk Operations & Data Export
@@ -117,29 +116,4 @@ To run the production server locally:
 npm run start
 ```
 
----
-
-## Code Quality & Conventional Commits
-
-All git commits in this repository follow the Conventional Commits specification:
-
-Format: `<type>(<scope>): <short summary>`
-
-Allowed Types:
-- `feat`: A new feature for the user or app.
-- `fix`: A bug fix.
-- `refactor`: A code change that neither fixes a bug nor adds a feature.
-- `style`: Changes that do not affect meaning (formatting, CSS, white-space).
-- `docs`: Documentation changes only.
-- `chore`: Maintenance tasks or dependency updates.
-
-Rules:
-- Summary starts with a lowercase letter.
-- No trailing period at the end of the summary.
-- Uses imperative mood (e.g., "add feature", "fix bug").
-
----
-
-## License
-
-Private repository. All rights reserved.
+--
