@@ -37,7 +37,7 @@ function ThemeToggle() {
   return (
     <button
       onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
-      className="w-9 h-9 rounded-lg bg-transparent flex items-center justify-center text-[#7A7A7A] hover:text-[#111111] hover:bg-[#F8F2E8]/60 dark:hover:bg-neutral-800 transition-all cursor-pointer focus:outline-none"
+      className="w-9 h-9 rounded-lg bg-transparent flex items-center justify-center text-[#7A7A7A] dark:text-neutral-400 hover:text-[#111111] dark:hover:text-[#F5F5F5] hover:bg-[#F8F2E8]/60 dark:hover:bg-neutral-800 transition-all cursor-pointer focus:outline-none"
       aria-label="Toggle theme"
     >
       {theme === "dark" ? (
@@ -55,11 +55,11 @@ function ProfileDisplay() {
       <img
         src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=80&auto=format&fit=crop&q=80"
         alt="John Doe"
-        className="w-9 h-9 rounded-full object-cover border-2 border-[#EFE7DD] flex-shrink-0"
+        className="w-9 h-9 rounded-full object-cover border-2 border-[#EFE7DD] dark:border-[#2A2A2A] flex-shrink-0"
       />
       <div className="text-left hidden sm:block">
-        <p className="text-xs font-bold text-[#111111] leading-none">John Doe</p>
-        <p className="text-[10px] text-[#7A7A7A] mt-1.5 leading-none font-medium">Admin</p>
+        <p className="text-xs font-bold text-[#111111] dark:text-[#F5F5F5] leading-none">John Doe</p>
+        <p className="text-[10px] text-[#7A7A7A] dark:text-neutral-400 mt-1.5 leading-none font-medium">Admin</p>
       </div>
     </div>
   );
@@ -106,10 +106,10 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
   ];
 
   return (
-    <div className="flex h-screen overflow-hidden">
+    <div className="flex h-screen overflow-hidden bg-white dark:bg-[#121212] text-[#111111] dark:text-[#F5F5F5]">
       {/* Fixed Sidebar */}
       <aside
-        className={`h-full bg-[#F8F2E8] border-r border-[#EFE7DD] flex flex-col justify-between flex-shrink-0 transition-all duration-300 ${
+        className={`h-full bg-[#F8F2E8] dark:bg-[#181818] border-r border-[#EFE7DD] dark:border-[#2A2A2A] flex flex-col justify-between flex-shrink-0 transition-all duration-300 ${
           isCollapsed ? "w-20 p-4" : "w-64 p-6"
         }`}
       >
@@ -124,14 +124,14 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
                 <LogoIcon className="w-full h-full text-white" />
               </div>
               {!isCollapsed && (
-                <span className="text-xl font-bold tracking-tight text-[#111111]">
+                <span className="text-xl font-bold tracking-tight text-[#111111] dark:text-[#F5F5F5]">
                   Celora
                 </span>
               )}
             </div>
             <button
               onClick={() => setIsCollapsed(!isCollapsed)}
-              className="p-1.5 rounded-lg text-[#7A7A7A] hover:text-[#111111] hover:bg-white/80 transition-colors focus:outline-none cursor-pointer"
+              className="p-1.5 rounded-lg text-[#7A7A7A] dark:text-neutral-400 hover:text-[#111111] dark:hover:text-[#F5F5F5] hover:bg-white/80 dark:hover:bg-neutral-800 transition-colors focus:outline-none cursor-pointer"
               title={isCollapsed ? "Expand sidebar" : "Collapse sidebar"}
             >
               {isCollapsed ? (
@@ -151,8 +151,8 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
                   href={item.href}
                   className={`flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-all cursor-pointer ${
                     item.active
-                      ? "text-[#111111] bg-white font-bold"
-                      : "text-[#7A7A7A] hover:text-[#111111] hover:bg-white/60"
+                      ? "text-[#111111] dark:text-[#F5F5F5] bg-white dark:bg-[#242424] font-bold shadow-xs"
+                      : "text-[#7A7A7A] dark:text-neutral-400 hover:text-[#111111] dark:hover:text-[#F5F5F5] hover:bg-white/60 dark:hover:bg-neutral-800/60"
                   } ${isCollapsed ? "justify-center px-0 w-12 h-11 mx-auto" : ""}`}
                   title={isCollapsed ? item.name : undefined}
                 >
@@ -165,9 +165,9 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
         </div>
 
         {/* Sidebar Footer — Log Out */}
-        <div className="pt-6 border-t border-[#EFE7DD]">
+        <div className="pt-6 border-t border-[#EFE7DD] dark:border-[#2A2A2A]">
           <button
-            className={`flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-[#EF4444] hover:bg-red-50 transition-all cursor-pointer w-full ${
+            className={`flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-[#EF4444] hover:bg-red-50 dark:hover:bg-red-950/40 transition-all cursor-pointer w-full ${
               isCollapsed ? "justify-center px-0 w-12 h-11 mx-auto" : ""
             }`}
             title={isCollapsed ? "Log Out" : undefined}
@@ -179,11 +179,11 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
       </aside>
 
       {/* Main Container */}
-      <div className="flex-1 flex flex-col h-full overflow-hidden bg-white">
+      <div className="flex-1 flex flex-col h-full overflow-hidden bg-white dark:bg-[#121212]">
         {/* Fixed Header */}
-        <header className="h-16 bg-white border-b border-[#EFE7DD] pl-8 pr-12 flex items-center flex-shrink-0">
+        <header className="h-16 bg-white dark:bg-[#121212] border-b border-[#EFE7DD] dark:border-[#2A2A2A] pl-8 pr-12 flex items-center flex-shrink-0">
           <div className="w-full max-w-[1350px] mx-auto flex items-center justify-between">
-            <h2 className="text-lg font-semibold text-[#111111]">
+            <h2 className="text-lg font-semibold text-[#111111] dark:text-[#F5F5F5]">
               CRM Dashboard
             </h2>
 

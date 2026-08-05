@@ -107,10 +107,10 @@ export function CustomerModal({
 
   return (
     <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="max-w-lg w-full bg-white rounded-xl shadow-2xl border border-[#EFE7DD] flex flex-col max-h-[85vh] overflow-hidden p-0 gap-0">
+      <DialogContent className="max-w-lg w-full bg-white dark:bg-[#1E1E1E] text-[#111111] dark:text-[#F5F5F5] rounded-xl shadow-2xl border border-[#EFE7DD] dark:border-[#2A2A2A] flex flex-col max-h-[85vh] overflow-hidden p-0 gap-0">
         {/* Header */}
-        <DialogHeader className="p-6 pb-4 border-b border-[#EFE7DD] bg-white flex flex-row items-center justify-between">
-          <DialogTitle className="text-xl font-bold text-[#111111]">
+        <DialogHeader className="p-6 pb-4 border-b border-[#EFE7DD] dark:border-[#2A2A2A] bg-white dark:bg-[#1E1E1E] flex flex-row items-center justify-between">
+          <DialogTitle className="text-xl font-bold text-[#111111] dark:text-[#F5F5F5]">
             {isEditMode ? "Edit Customer" : "Add New Customer"}
           </DialogTitle>
         </DialogHeader>
@@ -119,14 +119,14 @@ export function CustomerModal({
         <form onSubmit={handleSubmit(handleFormSubmit)} className="flex flex-col flex-1 overflow-hidden">
           <div className="p-6 overflow-y-auto space-y-4 flex-1 pr-5">
             <div className="space-y-1.5">
-              <Label className="text-xs font-bold text-[#7A7A7A] uppercase tracking-wider block">
+              <Label className="text-xs font-bold text-[#7A7A7A] dark:text-neutral-400 uppercase tracking-wider block">
                 Full Name *
               </Label>
               <Input
                 {...register("name")}
                 type="text"
                 placeholder="e.g. Sarah Chen"
-                className="w-full px-4 py-2.5 bg-white border border-[#EFE7DD] rounded-lg text-sm text-[#111111] focus:outline-none focus:ring-2 focus:ring-[#F89B2D]"
+                className="w-full px-4 py-2.5 bg-white dark:bg-[#121212] border border-[#EFE7DD] dark:border-[#2A2A2A] rounded-lg text-sm text-[#111111] dark:text-[#F5F5F5] placeholder-[#9E9E9E] focus:outline-none focus:ring-2 focus:ring-[#F89B2D]"
               />
               {errors.name && (
                 <p className="text-xs text-[#EF4444] mt-1">{errors.name.message}</p>
@@ -135,14 +135,14 @@ export function CustomerModal({
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="space-y-1.5">
-                <Label className="text-xs font-bold text-[#7A7A7A] uppercase tracking-wider block">
+                <Label className="text-xs font-bold text-[#7A7A7A] dark:text-neutral-400 uppercase tracking-wider block">
                   Email Address *
                 </Label>
                 <Input
                   {...register("email")}
                   type="email"
                   placeholder="sarah@techflow.io"
-                  className="w-full px-4 py-2.5 bg-white border border-[#EFE7DD] rounded-lg text-sm text-[#111111] focus:outline-none focus:ring-2 focus:ring-[#F89B2D]"
+                  className="w-full px-4 py-2.5 bg-white dark:bg-[#121212] border border-[#EFE7DD] dark:border-[#2A2A2A] rounded-lg text-sm text-[#111111] dark:text-[#F5F5F5] placeholder-[#9E9E9E] focus:outline-none focus:ring-2 focus:ring-[#F89B2D]"
                 />
                 {errors.email && (
                   <p className="text-xs text-[#EF4444] mt-1">{errors.email.message}</p>
@@ -150,14 +150,14 @@ export function CustomerModal({
               </div>
 
               <div className="space-y-1.5">
-                <Label className="text-xs font-bold text-[#7A7A7A] uppercase tracking-wider block">
+                <Label className="text-xs font-bold text-[#7A7A7A] dark:text-neutral-400 uppercase tracking-wider block">
                   Phone Number *
                 </Label>
                 <Input
                   {...register("phone")}
                   type="text"
                   placeholder="+1 (555) 000-0000"
-                  className="w-full px-4 py-2.5 bg-white border border-[#EFE7DD] rounded-lg text-sm text-[#111111] focus:outline-none focus:ring-2 focus:ring-[#F89B2D]"
+                  className="w-full px-4 py-2.5 bg-white dark:bg-[#121212] border border-[#EFE7DD] dark:border-[#2A2A2A] rounded-lg text-sm text-[#111111] dark:text-[#F5F5F5] placeholder-[#9E9E9E] focus:outline-none focus:ring-2 focus:ring-[#F89B2D]"
                 />
                 {errors.phone && (
                   <p className="text-xs text-[#EF4444] mt-1">{errors.phone.message}</p>
@@ -167,14 +167,14 @@ export function CustomerModal({
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="space-y-1.5">
-                <Label className="text-xs font-bold text-[#7A7A7A] uppercase tracking-wider block">
+                <Label className="text-xs font-bold text-[#7A7A7A] dark:text-neutral-400 uppercase tracking-wider block">
                   Company *
                 </Label>
                 <Input
                   {...register("company")}
                   type="text"
                   placeholder="e.g. Acme Corp"
-                  className="w-full px-4 py-2.5 bg-white border border-[#EFE7DD] rounded-lg text-sm text-[#111111] focus:outline-none focus:ring-2 focus:ring-[#F89B2D]"
+                  className="w-full px-4 py-2.5 bg-white dark:bg-[#121212] border border-[#EFE7DD] dark:border-[#2A2A2A] rounded-lg text-sm text-[#111111] dark:text-[#F5F5F5] placeholder-[#9E9E9E] focus:outline-none focus:ring-2 focus:ring-[#F89B2D]"
                 />
                 {errors.company && (
                   <p className="text-xs text-[#EF4444] mt-1">{errors.company.message}</p>
@@ -182,7 +182,7 @@ export function CustomerModal({
               </div>
 
               <div className="space-y-1.5">
-                <Label className="text-xs font-bold text-[#7A7A7A] uppercase tracking-wider block">
+                <Label className="text-xs font-bold text-[#7A7A7A] dark:text-neutral-400 uppercase tracking-wider block">
                   Status *
                 </Label>
                 <Controller
@@ -190,10 +190,10 @@ export function CustomerModal({
                   control={control}
                   render={({ field }) => (
                     <Select value={field.value} onValueChange={field.onChange}>
-                      <SelectTrigger className="w-full h-11 px-4 bg-white border border-[#EFE7DD] rounded-lg text-sm text-[#111111] focus:ring-2 focus:ring-[#F89B2D]">
+                      <SelectTrigger className="w-full h-11 px-4 bg-white dark:bg-[#121212] border border-[#EFE7DD] dark:border-[#2A2A2A] rounded-lg text-sm text-[#111111] dark:text-[#F5F5F5] focus:ring-2 focus:ring-[#F89B2D]">
                         <SelectValue placeholder="Select Status" />
                       </SelectTrigger>
-                      <SelectContent className="bg-white border border-[#EFE7DD] rounded-lg shadow-lg">
+                      <SelectContent className="bg-white dark:bg-[#1E1E1E] border border-[#EFE7DD] dark:border-[#2A2A2A] text-[#111111] dark:text-[#F5F5F5] rounded-lg shadow-lg">
                         <SelectItem value="active">Active Customer</SelectItem>
                         <SelectItem value="prospect">Prospect</SelectItem>
                         <SelectItem value="lead">Lead</SelectItem>
@@ -207,7 +207,7 @@ export function CustomerModal({
             </div>
 
             <div className="space-y-1.5">
-              <Label className="text-xs font-bold text-[#7A7A7A] uppercase tracking-wider block">
+              <Label className="text-xs font-bold text-[#7A7A7A] dark:text-neutral-400 uppercase tracking-wider block">
                 Last Contact Date *
               </Label>
               <Controller
@@ -215,11 +215,11 @@ export function CustomerModal({
                 control={control}
                 render={({ field }) => (
                   <Popover>
-                    <PopoverTrigger className="w-full h-11 px-4 bg-white border border-[#EFE7DD] rounded-lg text-sm text-[#111111] flex items-center justify-between focus:ring-2 focus:ring-[#F89B2D]">
+                    <PopoverTrigger className="w-full h-11 px-4 bg-white dark:bg-[#121212] border border-[#EFE7DD] dark:border-[#2A2A2A] rounded-lg text-sm text-[#111111] dark:text-[#F5F5F5] flex items-center justify-between focus:ring-2 focus:ring-[#F89B2D] cursor-pointer">
                       <span>{field.value || "Select date"}</span>
-                      <CalendarIcon className="w-4 h-4 text-[#7A7A7A]" />
+                      <CalendarIcon className="w-4 h-4 text-[#7A7A7A] dark:text-neutral-400" />
                     </PopoverTrigger>
-                    <PopoverContent className="w-auto p-0 bg-white border border-[#EFE7DD] rounded-lg shadow-xl" align="start">
+                    <PopoverContent className="w-auto p-0 bg-white dark:bg-[#1E1E1E] border border-[#EFE7DD] dark:border-[#2A2A2A] text-[#111111] dark:text-[#F5F5F5] rounded-lg shadow-xl" align="start">
                       <Calendar
                         mode="single"
                         selected={field.value ? new Date(field.value) : undefined}
@@ -239,25 +239,25 @@ export function CustomerModal({
 
             {!isEditMode && (
               <div className="space-y-1.5">
-                <Label className="text-xs font-bold text-[#7A7A7A] uppercase tracking-wider block">
+                <Label className="text-xs font-bold text-[#7A7A7A] dark:text-neutral-400 uppercase tracking-wider block">
                   Initial Note (Optional)
                 </Label>
                 <Textarea
                   {...register("notes")}
                   rows={3}
                   placeholder="Add details about recent interaction..."
-                  className="w-full px-4 py-2.5 bg-white border border-[#EFE7DD] rounded-lg text-sm text-[#111111] focus:outline-none focus:ring-2 focus:ring-[#F89B2D]"
+                  className="w-full px-4 py-2.5 bg-white dark:bg-[#121212] border border-[#EFE7DD] dark:border-[#2A2A2A] rounded-lg text-sm text-[#111111] dark:text-[#F5F5F5] placeholder-[#9E9E9E] focus:outline-none focus:ring-2 focus:ring-[#F89B2D]"
                 />
               </div>
             )}
           </div>
 
           {/* Footer */}
-          <div className="p-4 px-6 border-t border-[#EFE7DD] bg-white flex justify-end flex-shrink-0">
+          <div className="p-4 px-6 border-t border-[#EFE7DD] dark:border-[#2A2A2A] bg-white dark:bg-[#1E1E1E] flex justify-end flex-shrink-0">
             <Button
               type="submit"
               disabled={isSubmitting}
-              className="flex items-center gap-2 px-6 h-11 rounded-lg text-sm font-semibold bg-[#111111] text-white hover:bg-neutral-800 disabled:opacity-50 cursor-pointer"
+              className="flex items-center gap-2 px-6 h-11 rounded-lg text-sm font-semibold bg-[#111111] dark:bg-[#F5F5F5] text-white dark:text-[#111111] hover:bg-neutral-800 dark:hover:bg-neutral-200 disabled:opacity-50 cursor-pointer"
             >
               {isSubmitting && <Loader2 className="w-4 h-4 animate-spin" />}
               {isEditMode ? "Save Changes" : "Create Customer"}

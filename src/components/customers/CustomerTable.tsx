@@ -113,15 +113,15 @@ function SortableRow({
     <TableRow
       ref={setNodeRef}
       style={style}
-      className={`border-b border-[#EFE7DD] hover:bg-[#F8F2E8]/60 transition-colors ${
-        isSelected ? "bg-[#FFF5EB]" : ""
+      className={`border-b border-[#EFE7DD] dark:border-[#2A2A2A] hover:bg-[#F8F2E8]/60 dark:hover:bg-neutral-800/60 transition-colors ${
+        isSelected ? "bg-[#FFF5EB] dark:bg-orange-950/40" : ""
       }`}
     >
       <TableCell className="p-3 text-center w-10">
         <button
           {...attributes}
           {...listeners}
-          className="cursor-grab active:cursor-grabbing text-[#9E9E9E] hover:text-[#111111] p-1"
+          className="cursor-grab active:cursor-grabbing text-[#9E9E9E] dark:text-neutral-500 hover:text-[#111111] dark:hover:text-[#F5F5F5] p-1"
         >
           <GripVertical className="w-4 h-4" />
         </button>
@@ -137,29 +137,29 @@ function SortableRow({
           <img
             src={customer.avatar}
             alt={customer.name}
-            className="w-9 h-9 rounded-full object-cover border border-[#EFE7DD]"
+            className="w-9 h-9 rounded-full object-cover border border-[#EFE7DD] dark:border-[#2A2A2A]"
           />
           <div>
             <p
-              className="font-semibold text-sm text-[#111111] hover:text-[#F89B2D] cursor-pointer"
+              className="font-semibold text-sm text-[#111111] dark:text-[#F5F5F5] hover:text-[#F89B2D] cursor-pointer"
               onClick={() => onViewDetails(customer)}
             >
               {customer.name}
             </p>
-            <p className="text-xs text-[#7A7A7A]">{customer.email}</p>
+            <p className="text-xs text-[#7A7A7A] dark:text-neutral-400">{customer.email}</p>
           </div>
         </div>
       </TableCell>
-      <TableCell className="p-3 text-sm text-[#111111] font-medium">{customer.company}</TableCell>
-      <TableCell className="p-3 text-sm text-[#7A7A7A]">{customer.phone}</TableCell>
+      <TableCell className="p-3 text-sm text-[#111111] dark:text-[#F5F5F5] font-medium">{customer.company}</TableCell>
+      <TableCell className="p-3 text-sm text-[#7A7A7A] dark:text-neutral-400">{customer.phone}</TableCell>
       <TableCell className="p-3">
         <span
           className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold capitalize ${
             customer.status === "active"
-              ? "bg-[#EBF7EE] text-[#3DBB63]"
+              ? "bg-[#EBF7EE] dark:bg-emerald-950/60 text-[#3DBB63]"
               : customer.status === "lead" || customer.status === "prospect"
-              ? "bg-[#FFF5EB] text-[#F89B2D]"
-              : "bg-neutral-100 text-[#9E9E9E]"
+              ? "bg-[#FFF5EB] dark:bg-orange-950/60 text-[#F89B2D]"
+              : "bg-neutral-100 dark:bg-neutral-800 text-[#9E9E9E] dark:text-neutral-400"
           }`}
         >
           {customer.status === "active" && <UserCheck className="w-3 h-3" />}
@@ -252,17 +252,17 @@ export function CustomerTable({
 
   return (
     <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
-    <div className="bg-white rounded-xl shadow-[0_10px_40px_rgba(0,0,0,0.06)] border border-[#EFE7DD] overflow-hidden">
+    <div className="bg-white dark:bg-[#1E1E1E] rounded-xl shadow-[0_10px_40px_rgba(0,0,0,0.06)] border border-[#EFE7DD] dark:border-[#2A2A2A] overflow-hidden">
       {/* Top Search & Filter Trigger Bar (Moved inside Table Card) */}
-      <div className="p-4 border-b border-[#EFE7DD] flex flex-col sm:flex-row items-center justify-between gap-3 bg-white">
+      <div className="p-4 border-b border-[#EFE7DD] dark:border-[#2A2A2A] flex flex-col sm:flex-row items-center justify-between gap-3 bg-white dark:bg-[#1E1E1E]">
         <div className="relative w-full sm:max-w-xs">
-          <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-[#7A7A7A] z-10" />
+          <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-[#7A7A7A] dark:text-neutral-400 z-10" />
           <Input
             type="text"
             placeholder="Quick search by name, email, or company..."
             value={search}
             onChange={(e) => onSearchChange(e.target.value)}
-            className="w-full pl-10 pr-4 h-11 bg-white border border-[#EFE7DD] rounded-lg text-sm text-[#111111] placeholder-[#9E9E9E]"
+            className="w-full pl-10 pr-4 h-11 bg-white dark:bg-[#121212] border border-[#EFE7DD] dark:border-[#2A2A2A] rounded-lg text-sm text-[#111111] dark:text-[#F5F5F5] placeholder-[#9E9E9E]"
           />
         </div>
 
@@ -278,7 +278,7 @@ export function CustomerTable({
 
           <button
             onClick={onToggleFilters}
-            className="relative flex items-center justify-center h-11 w-11 rounded-lg bg-white border border-[#EFE7DD] text-[#111111] hover:bg-[#F8F2E8] transition-all cursor-pointer"
+            className="relative flex items-center justify-center h-11 w-11 rounded-lg bg-white dark:bg-[#121212] border border-[#EFE7DD] dark:border-[#2A2A2A] text-[#111111] dark:text-[#F5F5F5] hover:bg-[#F8F2E8] dark:hover:bg-neutral-800 transition-all cursor-pointer"
           >
             <Filter className="w-4 h-4" />
             {activeFilterCount > 0 && (
@@ -290,7 +290,7 @@ export function CustomerTable({
 
           <Button
             onClick={onAddCustomer}
-            className="flex items-center gap-2 px-5 h-11 bg-[#111111] text-white hover:bg-neutral-800 rounded-lg text-sm font-semibold transition-all border-none cursor-pointer"
+            className="flex items-center gap-2 px-5 h-11 bg-[#111111] dark:bg-[#F5F5F5] text-white dark:text-[#111111] hover:bg-neutral-800 dark:hover:bg-neutral-200 rounded-lg text-sm font-semibold transition-all border-none cursor-pointer"
           >
             <Plus className="w-4 h-4" /> Add Customer
           </Button>
@@ -299,9 +299,9 @@ export function CustomerTable({
 
       <div className="overflow-x-auto">
         <Table className="w-full text-left border-collapse">
-          <TableHeader className="bg-[#F8F2E8]/60 border-b border-[#EFE7DD]">
+          <TableHeader className="bg-[#F8F2E8]/60 dark:bg-neutral-800/60 border-b border-[#EFE7DD] dark:border-[#2A2A2A]">
             <TableRow className="hover:bg-transparent">
-              <TableHead className="p-3 w-10 text-center text-xs font-bold text-[#7A7A7A] uppercase tracking-wider">
+              <TableHead className="p-3 w-10 text-center text-xs font-bold text-[#7A7A7A] dark:text-neutral-400 uppercase tracking-wider">
                 Move
               </TableHead>
               <TableHead className="p-3 w-10 text-center">
@@ -310,22 +310,22 @@ export function CustomerTable({
                   onCheckedChange={onToggleSelectAll}
                 />
               </TableHead>
-              <TableHead className="p-3 text-xs font-bold text-[#7A7A7A] uppercase tracking-wider">
+              <TableHead className="p-3 text-xs font-bold text-[#7A7A7A] dark:text-neutral-400 uppercase tracking-wider">
                 Customer
               </TableHead>
-              <TableHead className="p-3 text-xs font-bold text-[#7A7A7A] uppercase tracking-wider">
+              <TableHead className="p-3 text-xs font-bold text-[#7A7A7A] dark:text-neutral-400 uppercase tracking-wider">
                 Company
               </TableHead>
-              <TableHead className="p-3 text-xs font-bold text-[#7A7A7A] uppercase tracking-wider">
+              <TableHead className="p-3 text-xs font-bold text-[#7A7A7A] dark:text-neutral-400 uppercase tracking-wider">
                 Phone
               </TableHead>
-              <TableHead className="p-3 text-xs font-bold text-[#7A7A7A] uppercase tracking-wider">
+              <TableHead className="p-3 text-xs font-bold text-[#7A7A7A] dark:text-neutral-400 uppercase tracking-wider">
                 Status
               </TableHead>
-              <TableHead className="p-3 text-xs font-bold text-[#7A7A7A] uppercase tracking-wider">
+              <TableHead className="p-3 text-xs font-bold text-[#7A7A7A] dark:text-neutral-400 uppercase tracking-wider">
                 Last Contact
               </TableHead>
-              <TableHead className="p-3 text-right text-xs font-bold text-[#7A7A7A] uppercase tracking-wider">
+              <TableHead className="p-3 text-right text-xs font-bold text-[#7A7A7A] dark:text-neutral-400 uppercase tracking-wider">
                 Actions
               </TableHead>
             </TableRow>
@@ -334,28 +334,28 @@ export function CustomerTable({
           <TableBody>
             {isLoading ? (
               Array.from({ length: 5 }).map((_, idx) => (
-                <TableRow key={idx} className="border-b border-[#EFE7DD]">
-                  <TableCell className="p-3 text-center"><Skeleton className="h-4 w-4 mx-auto bg-[#F8F2E8]" /></TableCell>
-                  <TableCell className="p-3 text-center"><Skeleton className="h-4 w-4 mx-auto bg-[#F8F2E8]" /></TableCell>
+                <TableRow key={idx} className="border-b border-[#EFE7DD] dark:border-[#2A2A2A]">
+                  <TableCell className="p-3 text-center"><Skeleton className="h-4 w-4 mx-auto bg-[#F8F2E8] dark:bg-neutral-800" /></TableCell>
+                  <TableCell className="p-3 text-center"><Skeleton className="h-4 w-4 mx-auto bg-[#F8F2E8] dark:bg-neutral-800" /></TableCell>
                   <TableCell className="p-3">
                     <div className="flex items-center gap-3">
-                      <Skeleton className="w-9 h-9 rounded-full bg-[#F8F2E8]" />
+                      <Skeleton className="w-9 h-9 rounded-full bg-[#F8F2E8] dark:bg-neutral-800" />
                       <div className="space-y-1">
-                        <Skeleton className="h-4 w-28 bg-[#F8F2E8]" />
-                        <Skeleton className="h-3 w-36 bg-[#F8F2E8]" />
+                        <Skeleton className="h-4 w-28 bg-[#F8F2E8] dark:bg-neutral-800" />
+                        <Skeleton className="h-3 w-36 bg-[#F8F2E8] dark:bg-neutral-800" />
                       </div>
                     </div>
                   </TableCell>
-                  <TableCell className="p-3"><Skeleton className="h-4 w-24 bg-[#F8F2E8]" /></TableCell>
-                  <TableCell className="p-3"><Skeleton className="h-4 w-24 bg-[#F8F2E8]" /></TableCell>
-                  <TableCell className="p-3"><Skeleton className="h-6 w-20 rounded-full bg-[#F8F2E8]" /></TableCell>
-                  <TableCell className="p-3"><Skeleton className="h-4 w-20 bg-[#F8F2E8]" /></TableCell>
-                  <TableCell className="p-3 text-right"><Skeleton className="h-6 w-6 ml-auto rounded-lg bg-[#F8F2E8]" /></TableCell>
+                  <TableCell className="p-3"><Skeleton className="h-4 w-24 bg-[#F8F2E8] dark:bg-neutral-800" /></TableCell>
+                  <TableCell className="p-3"><Skeleton className="h-4 w-24 bg-[#F8F2E8] dark:bg-neutral-800" /></TableCell>
+                  <TableCell className="p-3"><Skeleton className="h-6 w-20 rounded-full bg-[#F8F2E8] dark:bg-neutral-800" /></TableCell>
+                  <TableCell className="p-3"><Skeleton className="h-4 w-20 bg-[#F8F2E8] dark:bg-neutral-800" /></TableCell>
+                  <TableCell className="p-3 text-right"><Skeleton className="h-6 w-6 ml-auto rounded-lg bg-[#F8F2E8] dark:bg-neutral-800" /></TableCell>
                 </TableRow>
               ))
             ) : customers.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={8} className="p-12 text-center text-sm text-[#7A7A7A]">
+                <TableCell colSpan={8} className="p-12 text-center text-sm text-[#7A7A7A] dark:text-neutral-400">
                   No customers found matching criteria.
                 </TableCell>
               </TableRow>
@@ -379,13 +379,13 @@ export function CustomerTable({
       </div>
 
       {/* Pagination Footer */}
-      <div className="p-4 border-t border-[#EFE7DD] flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[#7A7A7A]">
+      <div className="p-4 border-t border-[#EFE7DD] dark:border-[#2A2A2A] flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[#7A7A7A] dark:text-neutral-400">
         <div className="flex items-center gap-2">
           <span>Show</span>
           <select
             value={pageSize}
             onChange={(e) => onPageSizeChange(Number(e.target.value))}
-            className="px-2 py-1 bg-white border border-[#EFE7DD] rounded-lg text-[#111111] focus:outline-none"
+            className="px-2 py-1 bg-white dark:bg-[#121212] border border-[#EFE7DD] dark:border-[#2A2A2A] rounded-lg text-[#111111] dark:text-[#F5F5F5] focus:outline-none"
           >
             <option value={10}>10</option>
             <option value={25}>25</option>
@@ -402,14 +402,14 @@ export function CustomerTable({
             <button
               onClick={() => onPageChange(currentPage - 1)}
               disabled={currentPage <= 1}
-              className="p-1.5 rounded-lg border border-[#EFE7DD] hover:bg-[#F8F2E8] disabled:opacity-40 transition-all"
+              className="p-1.5 rounded-lg border border-[#EFE7DD] dark:border-[#2A2A2A] hover:bg-[#F8F2E8] dark:hover:bg-neutral-800 disabled:opacity-40 transition-all cursor-pointer"
             >
               <ChevronLeft className="w-4 h-4" />
             </button>
             <button
               onClick={() => onPageChange(currentPage + 1)}
               disabled={currentPage >= totalPages}
-              className="p-1.5 rounded-lg border border-[#EFE7DD] hover:bg-[#F8F2E8] disabled:opacity-40 transition-all"
+              className="p-1.5 rounded-lg border border-[#EFE7DD] dark:border-[#2A2A2A] hover:bg-[#F8F2E8] dark:hover:bg-neutral-800 disabled:opacity-40 transition-all cursor-pointer"
             >
               <ChevronRight className="w-4 h-4" />
             </button>

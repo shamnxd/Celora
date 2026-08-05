@@ -46,10 +46,10 @@ export default function OverviewDashboardPage() {
     <div className="space-y-5">
       {/* Header */}
       <div>
-        <h1 className="text-2xl font-bold tracking-tight text-[#111111]">
+        <h1 className="text-2xl font-bold tracking-tight text-[#111111] dark:text-[#F5F5F5]">
           Dashboard Overview
         </h1>
-        <p className="text-xs text-[#7A7A7A] mt-0.5">
+        <p className="text-xs text-[#7A7A7A] dark:text-neutral-400 mt-0.5">
           Real-time CRM key metrics and customer performance tracking.
         </p>
       </div>
@@ -65,9 +65,9 @@ export default function OverviewDashboardPage() {
 
       {/* Recent Contact Activity Section */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
-        <div className="lg:col-span-2 bg-white rounded-xl shadow-[0_10px_40px_rgba(0,0,0,0.06)] border border-[#EFE7DD] p-5 space-y-4">
-          <div className="flex items-center justify-between border-b border-[#EFE7DD] pb-4">
-            <h3 className="text-base font-bold text-[#111111]">Recent Customer Interactions</h3>
+        <div className="lg:col-span-2 bg-white dark:bg-[#1E1E1E] rounded-xl shadow-[0_10px_40px_rgba(0,0,0,0.06)] border border-[#EFE7DD] dark:border-[#2A2A2A] p-5 space-y-4">
+          <div className="flex items-center justify-between border-b border-[#EFE7DD] dark:border-[#2A2A2A] pb-4">
+            <h3 className="text-base font-bold text-[#111111] dark:text-[#F5F5F5]">Recent Customer Interactions</h3>
             <Link href="/customers" className="text-xs font-semibold text-[#F89B2D] hover:underline">
               View All
             </Link>
@@ -75,9 +75,9 @@ export default function OverviewDashboardPage() {
 
           <div className="space-y-3">
             {isLoading ? (
-              <div className="p-8 text-center text-xs text-[#7A7A7A]">Loading activities...</div>
+              <div className="p-8 text-center text-xs text-[#7A7A7A] dark:text-neutral-400">Loading activities...</div>
             ) : customers.length === 0 ? (
-              <div className="p-8 text-center text-xs text-[#7A7A7A]">No recent interactions.</div>
+              <div className="p-8 text-center text-xs text-[#7A7A7A] dark:text-neutral-400">No recent interactions.</div>
             ) : (
               customers.map((cust) => (
                 <div
@@ -86,34 +86,34 @@ export default function OverviewDashboardPage() {
                     setViewingCustomer(cust);
                     setViewModalOpen(true);
                   }}
-                  className="flex items-center justify-between p-3.5 bg-[#F8F2E8]/40 hover:bg-[#F8F2E8] rounded-lg transition-colors cursor-pointer group"
+                  className="flex items-center justify-between p-3.5 bg-[#F8F2E8]/40 dark:bg-neutral-800/40 hover:bg-[#F8F2E8] dark:hover:bg-neutral-800 rounded-lg transition-colors cursor-pointer group"
                 >
                   <div className="flex items-center gap-3">
                     <img
                       src={cust.avatar}
                       alt={cust.name}
-                      className="w-9 h-9 rounded-full object-cover border border-[#EFE7DD]"
+                      className="w-9 h-9 rounded-full object-cover border border-[#EFE7DD] dark:border-[#2A2A2A]"
                     />
                     <div>
-                      <p className="text-sm font-semibold text-[#111111] group-hover:text-[#F89B2D] transition-colors">
+                      <p className="text-sm font-semibold text-[#111111] dark:text-[#F5F5F5] group-hover:text-[#F89B2D] transition-colors">
                         {cust.name}
                       </p>
-                      <p className="text-xs text-[#7A7A7A]">{cust.company}</p>
+                      <p className="text-xs text-[#7A7A7A] dark:text-neutral-400">{cust.company}</p>
                     </div>
                   </div>
                   <div className="text-right">
                     <span
                       className={`inline-block px-2.5 py-0.5 rounded-full text-[11px] font-bold capitalize ${
                         cust.status === "active"
-                          ? "bg-[#EBF7EE] text-[#3DBB63]"
+                          ? "bg-[#EBF7EE] dark:bg-emerald-950/60 text-[#3DBB63]"
                           : cust.status === "lead"
-                          ? "bg-[#FFF5EB] text-[#F89B2D]"
-                          : "bg-neutral-100 text-[#9E9E9E]"
+                          ? "bg-[#FFF5EB] dark:bg-orange-950/60 text-[#F89B2D]"
+                          : "bg-neutral-100 dark:bg-neutral-800 text-[#9E9E9E] dark:text-neutral-400"
                       }`}
                     >
                       {cust.status}
                     </span>
-                    <p className="text-[10px] text-[#7A7A7A] mt-1">{cust.lastContact}</p>
+                    <p className="text-[10px] text-[#7A7A7A] dark:text-neutral-400 mt-1">{cust.lastContact}</p>
                   </div>
                 </div>
               ))
@@ -122,15 +122,15 @@ export default function OverviewDashboardPage() {
         </div>
 
         {/* Quick Actions Panel */}
-        <div className="bg-white rounded-xl shadow-[0_10px_40px_rgba(0,0,0,0.06)] border border-[#EFE7DD] p-6 space-y-4">
-          <h3 className="text-base font-bold text-[#111111] border-b border-[#EFE7DD] pb-4">
+        <div className="bg-white dark:bg-[#1E1E1E] rounded-xl shadow-[0_10px_40px_rgba(0,0,0,0.06)] border border-[#EFE7DD] dark:border-[#2A2A2A] p-6 space-y-4">
+          <h3 className="text-base font-bold text-[#111111] dark:text-[#F5F5F5] border-b border-[#EFE7DD] dark:border-[#2A2A2A] pb-4">
             Quick Actions
           </h3>
 
           <div className="space-y-3">
             <Link
               href="/customers"
-              className="w-full flex items-center gap-3 p-3.5 rounded-lg bg-[#F8F2E8] text-[#111111] hover:bg-[#FFF5EB] transition-colors text-xs font-semibold"
+              className="w-full flex items-center gap-3 p-3.5 rounded-lg bg-[#F8F2E8] dark:bg-neutral-800 text-[#111111] dark:text-[#F5F5F5] hover:bg-[#FFF5EB] dark:hover:bg-neutral-700 transition-colors text-xs font-semibold"
             >
               <div className="w-8 h-8 rounded-full bg-[#F89B2D] text-white flex items-center justify-center">
                 <UserPlus className="w-4 h-4" />

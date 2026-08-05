@@ -149,10 +149,10 @@ export default function CustomersPage() {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-extrabold tracking-tight text-[#111111]">
+          <h1 className="text-3xl font-extrabold tracking-tight text-[#111111] dark:text-[#F5F5F5]">
             Customer Directory
           </h1>
-          <p className="text-sm text-[#7A7A7A] mt-1">
+          <p className="text-sm text-[#7A7A7A] dark:text-neutral-400 mt-1">
             Manage, filter, and organize your client base. (Use Ctrl+K to filter)
           </p>
         </div>
@@ -160,7 +160,7 @@ export default function CustomersPage() {
         <div className="flex items-center gap-3">
           <button
             onClick={handleExportAll}
-            className="flex items-center gap-2 h-11 px-4 bg-white border border-[#EFE7DD] text-[#111111] hover:bg-[#F8F2E8] rounded-lg text-sm font-semibold transition-all cursor-pointer"
+            className="flex items-center gap-2 h-11 px-4 bg-white dark:bg-[#1E1E1E] border border-[#EFE7DD] dark:border-[#2A2A2A] text-[#111111] dark:text-[#F5F5F5] hover:bg-[#F8F2E8] dark:hover:bg-neutral-800 rounded-lg text-sm font-semibold transition-all cursor-pointer"
           >
             <Download className="w-4 h-4" /> Export Excel
           </button>
