@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { Users, ArrowRight, UserPlus, PhoneCall, CheckCircle2 } from "lucide-react";
+import { UserPlus } from "lucide-react";
 import { useCustomers } from "../../hooks/useCustomers";
 import { MetricsCards } from "../../components/dashboard/MetricsCards";
 
@@ -18,22 +18,13 @@ export default function OverviewDashboardPage() {
   return (
     <div className="space-y-8">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h1 className="text-3xl font-extrabold tracking-tight text-[#111111]">
-            Dashboard Overview
-          </h1>
-          <p className="text-sm text-[#7A7A7A] mt-1">
-            Real-time CRM key metrics and customer performance tracking.
-          </p>
-        </div>
-
-        <Link
-          href="/customers"
-          className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#111111] text-white hover:bg-neutral-800 rounded-[14px] text-sm font-semibold shadow-md transition-all self-start sm:self-auto"
-        >
-          Manage Customers <ArrowRight className="w-4 h-4" />
-        </Link>
+      <div>
+        <h1 className="text-3xl font-extrabold tracking-tight text-[#111111]">
+          Dashboard Overview
+        </h1>
+        <p className="text-sm text-[#7A7A7A] mt-1">
+          Real-time CRM key metrics and customer performance tracking.
+        </p>
       </div>
 
       {/* Overview Metrics Cards */}
@@ -112,17 +103,6 @@ export default function OverviewDashboardPage() {
               </div>
               Add New Lead Record
             </Link>
-
-            <Link
-              href="/customers"
-              className="w-full flex items-center gap-3 p-3.5 rounded-[16px] bg-[#F8F2E8] text-[#111111] hover:bg-[#EBF7EE] transition-colors text-xs font-semibold"
-            >
-              <div className="w-8 h-8 rounded-full bg-[#3DBB63] text-white flex items-center justify-center">
-                <CheckCircle2 className="w-4 h-4" />
-              </div>
-              Filter Active Customers
-            </Link>
-
           </div>
         </div>
       </div>
