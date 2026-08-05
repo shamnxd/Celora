@@ -11,8 +11,12 @@ import {
   User,
   Settings,
   LogOut,
+  ChevronLeft,
+  ChevronRight,
+  Handshake,
+  CheckSquare,
 } from "lucide-react";
-import { Logo } from "../../components/Logo";
+import { Logo, LogoIcon } from "../../components/Logo";
 import { useTheme } from "next-themes";
 import {
   DropdownMenu,
@@ -90,54 +94,114 @@ function ProfileDropdown() {
 
 export default function DashboardLayout({ children }: DashboardLayoutProps) {
   const pathname = usePathname();
+  const [isCollapsed, setIsCollapsed] = useState(false);
 
   const isDashboardActive = pathname === "/";
   const isCustomersActive = pathname.startsWith("/customers");
 
+  const menuItems = [
+    {
+      name: "Dashboard",
+      href: "/",
+      icon: LayoutDashboard,
+      active: isDashboardActive,
+    },
+    {
+      name: "Customers",
+      href: "/customers",
+      icon: Users,
+      active: isCustomersActive,
+    },
+    {
+      name: "Deals",
+      href: "#deals",
+      icon: Handshake,
+      active: false,
+    },
+    {
+      name: "Tasks",
+      href: "#tasks",
+      icon: CheckSquare,
+      active: false,
+    },
+    {
+      name: "Settings",
+      href: "#settings",
+      icon: Settings,
+      active: false,
+    },
+  ];
+
   return (
     <div className="flex h-screen overflow-hidden">
       {/* Fixed Sidebar */}
-      <aside className="w-64 h-full bg-[#F8F2E8] border-r border-[#EFE7DD] p-6 flex flex-col justify-between flex-shrink-0">
+      <aside
+        className={`h-full bg-[#F8F2E8] border-r border-[#EFE7DD] flex flex-col justify-between flex-shrink-0 transition-all duration-300 ${
+          isCollapsed ? "w-20 p-4" : "w-64 p-6"
+        }`}
+      >
         <div>
-          <div className="mb-8">
-            <Logo />
+          <div
+            className={`mb-8 flex items-center ${
+              isCollapsed ? "flex-col gap-4 justify-center" : "justify-between"
+            }`}
+          >
+            <div className="flex items-center gap-2.5">
+              <div className="w-8 h-8 rounded-xl bg-[#F89B2D] text-white flex items-center justify-center p-1.5 shadow-sm flex-shrink-0">
+                <LogoIcon className="w-full h-full text-white" />
+              </div>
+              {!isCollapsed && (
+                <span className="text-xl font-bold tracking-tight text-[#111111]">
+                  Celora
+                </span>
+              )}
+            </div>
+            <button
+              onClick={() => setIsCollapsed(!isCollapsed)}
+              className="p-1.5 rounded-lg text-[#7A7A7A] hover:text-[#111111] hover:bg-white/80 transition-colors focus:outline-none cursor-pointer"
+              title={isCollapsed ? "Expand sidebar" : "Collapse sidebar"}
+            >
+              {isCollapsed ? (
+                <ChevronRight className="w-4 h-4" />
+              ) : (
+                <ChevronLeft className="w-4 h-4" />
+              )}
+            </button>
           </div>
 
           <nav className="space-y-1">
-            <Link
-              href="/"
-              className={`flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-all ${
-                isDashboardActive
-                  ? "text-[#111111] bg-white font-bold"
-                  : "text-[#7A7A7A] hover:text-[#111111] hover:bg-white/60"
-              }`}
-            >
-              <LayoutDashboard className={`w-5 h-5 ${isDashboardActive ? "text-[#F89B2D]" : ""}`} />
-              Dashboard
-            </Link>
-            <Link
-              href="/customers"
-              className={`flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-all ${
-                isCustomersActive
-                  ? "text-[#111111] bg-white font-bold"
-                  : "text-[#7A7A7A] hover:text-[#111111] hover:bg-white/60"
-              }`}
-            >
-              <Users className={`w-5 h-5 ${isCustomersActive ? "text-[#F89B2D]" : ""}`} />
-              Customers
-            </Link>
+            {menuItems.map((item) => {
+              const Icon = item.icon;
+              return (
+                <Link
+                  key={item.name}
+                  href={item.href}
+                  className={`flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-all cursor-pointer ${
+                    item.active
+                      ? "text-[#111111] bg-white font-bold"
+                      : "text-[#7A7A7A] hover:text-[#111111] hover:bg-white/60"
+                  } ${isCollapsed ? "justify-center px-0 w-12 h-11 mx-auto" : ""}`}
+                  title={isCollapsed ? item.name : undefined}
+                >
+                  <Icon className={`w-5 h-5 flex-shrink-0 ${item.active ? "text-[#F89B2D]" : ""}`} />
+                  {!isCollapsed && <span>{item.name}</span>}
+                </Link>
+              );
+            })}
           </nav>
         </div>
 
         <div className="pt-6 border-t border-[#EFE7DD]">
-          <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-full bg-[#111111] text-white flex items-center justify-center text-xs font-semibold">
+          <div className={`flex items-center gap-3 ${isCollapsed ? "justify-center" : ""}`}>
+            <div className="w-9 h-9 rounded-full bg-[#111111] text-white flex items-center justify-center text-xs font-semibold flex-shrink-0">
               JD
             </div>
-            <div>
-              <p className="text-sm font-semibold text-[#111111]">John Doe</p>
-              <p className="text-xs text-[#7A7A7A]">Admin</p>
-            </div>
+            {!isCollapsed && (
+              <div>
+                <p className="text-sm font-semibold text-[#111111]">John Doe</p>
+                <p className="text-xs text-[#7A7A7A]">Admin</p>
+              </div>
+            )}
           </div>
         </div>
       </aside>
