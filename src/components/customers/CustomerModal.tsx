@@ -253,19 +253,11 @@ export function CustomerModal({
           </div>
 
           {/* Footer */}
-          <div className="p-4 px-6 border-t border-[#EFE7DD] bg-white flex justify-end gap-3 flex-shrink-0">
-            <Button
-              type="button"
-              variant="ghost"
-              onClick={onClose}
-              className="px-5 h-11 rounded-lg text-sm font-semibold text-[#7A7A7A] hover:bg-[#F8F2E8]"
-            >
-              Cancel
-            </Button>
+          <div className="p-4 px-6 border-t border-[#EFE7DD] bg-white flex justify-end flex-shrink-0">
             <Button
               type="submit"
               disabled={isSubmitting}
-              className="flex items-center gap-2 px-6 h-11 rounded-lg text-sm font-semibold bg-[#111111] text-white hover:bg-neutral-800 disabled:opacity-50"
+              className="flex items-center gap-2 px-6 h-11 rounded-lg text-sm font-semibold bg-[#111111] text-white hover:bg-neutral-800 disabled:opacity-50 cursor-pointer"
             >
               {isSubmitting && <Loader2 className="w-4 h-4 animate-spin" />}
               {isEditMode ? "Save Changes" : "Create Customer"}
