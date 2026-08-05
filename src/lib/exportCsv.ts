@@ -20,7 +20,6 @@ export function exportCustomersToCSV(
 
   const worksheet = XLSX.utils.json_to_sheet(data);
 
-  // Auto-calculate column widths for all fields with generous padding
   const headers = Object.keys(data[0]) as (keyof (typeof data)[0])[];
   const colWidths = headers.map((header) => {
     const maxContentLen = Math.max(
@@ -35,7 +34,6 @@ export function exportCustomersToCSV(
   const workbook = XLSX.utils.book_new();
   XLSX.utils.book_append_sheet(workbook, worksheet, "Customers");
 
-  // Output as Excel spreadsheet (.xlsx)
   const exportFilename = filename.replace(/\.csv$/, ".xlsx");
 
   XLSX.writeFile(workbook, exportFilename.endsWith(".xlsx") ? exportFilename : `${exportFilename}.xlsx`);

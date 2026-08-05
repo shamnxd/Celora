@@ -168,7 +168,6 @@ function SelectScrollUpButton({
   )
 }
 
-// Fixed build error for missing props in SelectPrimitive.ScrollDownArrow
 function SelectScrollDownButton({
   className,
   ...props
