@@ -22,7 +22,7 @@ export function Providers({ children }: { children: React.ReactNode }) {
     <QueryClientProvider client={queryClient}>
       <ThemeProvider attribute="class" defaultTheme="light" enableSystem>
         {children}
-        <Toaster position="top-right" richColors />
+        <Toaster position="top-right" />
       </ThemeProvider>
     </QueryClientProvider>
   );

@@ -12,7 +12,6 @@ import { DeleteConfirmDialog } from "../../../components/customers/DeleteConfirm
 import { BulkActionBar } from "../../../components/customers/BulkActionBar";
 import { exportCustomersToCSV } from "../../../lib/exportCsv";
 import { useKeyboardShortcut } from "../../../hooks/useKeyboardShortcut";
-import { Button } from "../../../components/ui/button";
 
 const DEFAULT_CRITERIA: FilterCriteria = {
   search: "",
@@ -28,7 +27,7 @@ export default function CustomersPage() {
   const [criteria, setCriteria] = useState<FilterCriteria>(DEFAULT_CRITERIA);
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
-  const [sortBy, setSortBy] = useState<SortField>("name");
+  const [sortBy, setSortBy] = useState<SortField>("order");
   const [sortOrder, setSortOrder] = useState<SortOrder>("asc");
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
 
@@ -159,13 +158,12 @@ export default function CustomersPage() {
         </div>
 
         <div className="flex items-center gap-3">
-          <Button
+          <button
             onClick={handleExportAll}
-            variant="outline"
             className="flex items-center gap-2 h-11 px-4 bg-white border border-[#EFE7DD] text-[#111111] hover:bg-[#F8F2E8] rounded-lg text-sm font-semibold transition-all cursor-pointer"
           >
             <Download className="w-4 h-4" /> Export CSV
-          </Button>
+          </button>
         </div>
       </div>
 

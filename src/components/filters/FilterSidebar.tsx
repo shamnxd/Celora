@@ -147,19 +147,58 @@ export function FilterSidebar({
           </div>
           <div className="flex items-center gap-2">
             <button
-              onClick={() => setSaveModalOpen(true)}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-[#EFE7DD] bg-white text-xs font-semibold text-[#7A7A7A] hover:text-[#111111] hover:border-[#F89B2D] transition-all"
+              onClick={() => setSaveModalOpen(!saveModalOpen)}
+              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-[#EFE7DD] text-xs font-semibold transition-all cursor-pointer ${
+                saveModalOpen
+                  ? "bg-[#FFF5EB] text-[#F89B2D] border-[#F89B2D]"
+                  : "bg-white text-[#7A7A7A] hover:text-[#111111] hover:border-[#F89B2D]"
+              }`}
             >
               <Save className="w-3.5 h-3.5" /> Save Filter
             </button>
             <button
               onClick={onClose}
-              className="w-8 h-8 rounded-full bg-white border border-[#EFE7DD] flex items-center justify-center text-[#7A7A7A] hover:text-[#111111] transition-colors"
+              className="w-8 h-8 rounded-full bg-white border border-[#EFE7DD] flex items-center justify-center text-[#7A7A7A] hover:text-[#111111] transition-colors cursor-pointer"
             >
               <X className="w-4 h-4" />
             </button>
           </div>
         </SheetHeader>
+
+        {/* Save Filter Preset Inline Card (Opens right under Save Filter button) */}
+        {saveModalOpen && (
+          <div className="px-5 pt-4 pb-2 bg-white animate-in fade-in-50 slide-in-from-top-2 duration-200 flex-shrink-0">
+            <form onSubmit={handleSaveFilterSubmit} className="space-y-3">
+              <label className="text-[10px] font-bold text-[#7A7A7A] uppercase tracking-wider block">
+                Filter Preset Name
+              </label>
+              <input
+                type="text"
+                placeholder="e.g. Active Enterprise Prospects"
+                value={filterNameInput}
+                onChange={(e) => setFilterNameInput(e.target.value)}
+                autoFocus
+                className="w-full px-3.5 py-2.5 bg-white border border-[#EFE7DD] rounded-lg text-xs text-[#111111] placeholder-[#9E9E9E] focus:outline-none focus:ring-2 focus:ring-[#F89B2D]/20 focus:border-[#F89B2D] h-10 font-semibold"
+              />
+              <div className="flex justify-end gap-2">
+                <button
+                  type="button"
+                  onClick={() => setSaveModalOpen(false)}
+                  className="px-3.5 h-8 text-xs font-semibold text-[#7A7A7A] hover:text-[#111111] bg-white border border-[#EFE7DD] rounded-lg transition-all cursor-pointer"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={!filterNameInput.trim()}
+                  className="px-4 h-8 bg-[#111111] hover:bg-neutral-800 text-white rounded-lg text-xs font-semibold disabled:opacity-50 disabled:bg-neutral-200 disabled:text-neutral-400 transition-all border-none cursor-pointer"
+                >
+                  Save Preset
+                </button>
+              </div>
+            </form>
+          </div>
+        )}
 
         {/* Scrollable Filter Body */}
         <div className="flex-1 overflow-y-auto px-5 pb-5 pt-3 space-y-5">
@@ -404,40 +443,7 @@ export function FilterSidebar({
           )}
         </div>
 
-        {/* Save Filter Preset Inline Card */}
-        {saveModalOpen && (
-          <div className="p-5 bg-white border-t border-[#EFE7DD] animate-in fade-in-50 slide-in-from-bottom-2 duration-200">
-            <form onSubmit={handleSaveFilterSubmit} className="space-y-3">
-              <label className="text-[10px] font-bold text-[#7A7A7A] uppercase tracking-wider block">
-                Filter Preset Name
-              </label>
-              <input
-                type="text"
-                placeholder="e.g. Active Enterprise Prospects"
-                value={filterNameInput}
-                onChange={(e) => setFilterNameInput(e.target.value)}
-                autoFocus
-                className="w-full px-3.5 py-2.5 bg-white border border-[#EFE7DD] rounded-lg text-xs text-[#111111] placeholder-[#9E9E9E] focus:outline-none focus:ring-2 focus:ring-[#F89B2D]/20 focus:border-[#F89B2D] h-11 font-semibold"
-              />
-              <div className="flex justify-end gap-2">
-                <button
-                  type="button"
-                  onClick={() => setSaveModalOpen(false)}
-                  className="px-4 h-9 text-xs font-semibold text-[#7A7A7A] hover:text-[#111111] bg-transparent hover:bg-[#F8F2E8] rounded-lg transition-all"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  disabled={!filterNameInput.trim()}
-                  className="px-4.5 h-9 bg-[#111111] hover:bg-neutral-800 text-white rounded-lg text-xs font-semibold disabled:opacity-50 disabled:bg-neutral-200 disabled:text-neutral-400 transition-all border-none"
-                >
-                  Save Preset
-                </button>
-              </div>
-            </form>
-          </div>
-        )}
+
 
         {/* Footer Actions */}
         <div className="p-5 border-t border-[#EFE7DD] bg-white flex items-center gap-3 flex-shrink-0">
