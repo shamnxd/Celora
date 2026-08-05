@@ -233,7 +233,7 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
       {/* Main Container */}
       <div className="flex-1 flex flex-col h-full overflow-hidden bg-white dark:bg-[#121212]">
         {/* Fixed Header */}
-        <header className="h-16 bg-white dark:bg-[#121212] border-b border-[#EFE7DD] dark:border-[#2A2A2A] px-4 sm:px-6 md:px-8 flex items-center flex-shrink-0">
+        <header className="h-16 bg-white dark:bg-[#121212] border-b border-[#EFE7DD] dark:border-[#2A2A2A] px-4 sm:px-6 md:pl-8 md:pr-12 flex items-center flex-shrink-0">
           <div className="w-full max-w-[1350px] mx-auto flex items-center justify-between gap-3">
             <div className="flex items-center gap-3">
               <button

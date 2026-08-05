@@ -1,7 +1,7 @@
 "use client";
 
-import { useState, useRef } from "react";
-import { Plus, Download, X } from "lucide-react";
+import { useState } from "react";
+import { Plus, Download } from "lucide-react";
 import { useCustomers, useSavedFilters } from "../../../hooks/useCustomers";
 import { Customer, CustomerStatus, FilterCriteria, SavedFilter, SortField, SortOrder } from "../../../types/customer";
 import { FilterSidebar } from "../../../components/filters/FilterSidebar";
@@ -12,6 +12,7 @@ import { DeleteConfirmDialog } from "../../../components/customers/DeleteConfirm
 import { BulkActionBar } from "../../../components/customers/BulkActionBar";
 import { exportCustomersToCSV } from "../../../lib/exportCsv";
 import { useKeyboardShortcut } from "../../../hooks/useKeyboardShortcut";
+import { useDebounce } from "../../../hooks/useDebounce";
 
 const DEFAULT_CRITERIA: FilterCriteria = {
   search: "",
@@ -25,6 +26,9 @@ const DEFAULT_CRITERIA: FilterCriteria = {
 
 export default function CustomersPage() {
   const [criteria, setCriteria] = useState<FilterCriteria>(DEFAULT_CRITERIA);
+  const [search, setSearch] = useState("");
+  const debouncedSearch = useDebounce(search, 300);
+
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
   const [sortBy, setSortBy] = useState<SortField>("order");
@@ -64,7 +68,7 @@ export default function CustomersPage() {
     bulkUpdateStatus,
     reorderCustomers,
   } = useCustomers({
-    criteria,
+    criteria: { ...criteria, search: debouncedSearch },
     page,
     pageSize,
     sortBy,
@@ -184,13 +188,15 @@ export default function CustomersPage() {
         criteria={criteria}
         onApply={(newCriteria) => {
           setCriteria(newCriteria);
+          setSearch(newCriteria.search || "");
           setPage(1);
         }}
         availableCompanies={availableCompanies}
         savedFilters={savedFilters}
-        onSaveFilter={(name) => saveFilter({ name, criteria })}
+        onSaveFilter={(name) => saveFilter({ name, criteria: { ...criteria, search } })}
         onApplySavedFilter={(sf) => {
           setCriteria(sf.criteria);
+          setSearch(sf.criteria.search || "");
           setPage(1);
         }}
         onDeleteSavedFilter={deleteFilter}
@@ -226,15 +232,16 @@ export default function CustomersPage() {
         onDelete={(c) => setDeletingCustomer(c)}
         onReorder={reorderCustomers}
         isLoading={isLoading}
-        search={criteria.search}
+        search={search}
         onSearchChange={(val) => {
-          setCriteria({ ...criteria, search: val });
+          setSearch(val);
           setPage(1);
         }}
         onToggleFilters={() => setFilterSidebarOpen((prev) => !prev)}
         activeFilterCount={activeFilterCount}
         onResetFilters={() => {
           setCriteria(DEFAULT_CRITERIA);
+          setSearch("");
           setPage(1);
         }}
         onAddCustomer={() => {
@@ -242,9 +249,10 @@ export default function CustomersPage() {
           setEditingCustomer(null);
           setFormModalOpen(true);
         }}
-        criteria={criteria}
+        criteria={{ ...criteria, search }}
         onCriteriaChange={(newCriteria) => {
           setCriteria(newCriteria);
+          setSearch(newCriteria.search || "");
           setPage(1);
         }}
         availableCompanies={availableCompanies}

@@ -3,14 +3,21 @@ import { toast } from "sonner";
 import { customerService, GetCustomersParams, GetCustomersResult } from "../services/customerService";
 import { Customer, CustomerStatus, FilterCriteria } from "../types/customer";
 
-export const CUSTOMERS_QUERY_KEY = ["customers"];
-export const SAVED_FILTERS_QUERY_KEY = ["savedFilters"];
+export const customerKeys = {
+  all: ["customers"] as const,
+  lists: () => [...customerKeys.all, "list"] as const,
+  list: (params: GetCustomersParams) => [...customerKeys.lists(), params] as const,
+};
+
+export const filterKeys = {
+  all: ["savedFilters"] as const,
+};
 
 export function useCustomers(params: GetCustomersParams = {}) {
   const queryClient = useQueryClient();
 
   const customersQuery = useQuery({
-    queryKey: [...CUSTOMERS_QUERY_KEY, params],
+    queryKey: customerKeys.list(params),
     queryFn: () => customerService.getCustomers(params),
   });
 
@@ -18,7 +25,7 @@ export function useCustomers(params: GetCustomersParams = {}) {
     mutationFn: (data: Omit<Customer, "id" | "createdAt" | "order" | "notes"> & { notes?: string }) =>
       customerService.createCustomer(data),
     onSuccess: (newCustomer) => {
-      queryClient.invalidateQueries({ queryKey: CUSTOMERS_QUERY_KEY });
+      queryClient.invalidateQueries({ queryKey: customerKeys.all });
       toast.success(`Customer "${newCustomer.name}" created successfully`);
     },
     onError: (err: Error) => {
@@ -44,7 +51,7 @@ export function useCustomers(params: GetCustomersParams = {}) {
       };
     }) => customerService.updateCustomer(id, payload),
     onSuccess: (updated) => {
-      queryClient.invalidateQueries({ queryKey: CUSTOMERS_QUERY_KEY });
+      queryClient.invalidateQueries({ queryKey: customerKeys.all });
       toast.success(`Customer "${updated.name}" updated successfully`);
     },
     onError: (err: Error) => {
@@ -56,7 +63,7 @@ export function useCustomers(params: GetCustomersParams = {}) {
     mutationFn: ({ customerId, text }: { customerId: string; text: string }) =>
       customerService.addNote(customerId, text),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: CUSTOMERS_QUERY_KEY });
+      queryClient.invalidateQueries({ queryKey: customerKeys.all });
       toast.success("Note added successfully");
     },
     onError: (err: Error) => {
@@ -67,7 +74,7 @@ export function useCustomers(params: GetCustomersParams = {}) {
   const deleteMutation = useMutation({
     mutationFn: (id: string) => customerService.deleteCustomer(id),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: CUSTOMERS_QUERY_KEY });
+      queryClient.invalidateQueries({ queryKey: customerKeys.all });
       toast.success("Customer removed successfully");
     },
     onError: (err: Error) => {
@@ -78,7 +85,7 @@ export function useCustomers(params: GetCustomersParams = {}) {
   const bulkDeleteMutation = useMutation({
     mutationFn: (ids: string[]) => customerService.bulkDeleteCustomers(ids),
     onSuccess: (_, ids) => {
-      queryClient.invalidateQueries({ queryKey: CUSTOMERS_QUERY_KEY });
+      queryClient.invalidateQueries({ queryKey: customerKeys.all });
       toast.success(`Deleted ${ids.length} selected customers`);
     },
     onError: (err: Error) => {
@@ -90,7 +97,7 @@ export function useCustomers(params: GetCustomersParams = {}) {
     mutationFn: ({ ids, status }: { ids: string[]; status: CustomerStatus }) =>
       customerService.bulkUpdateStatus(ids, status),
     onSuccess: (_, { ids, status }) => {
-      queryClient.invalidateQueries({ queryKey: CUSTOMERS_QUERY_KEY });
+      queryClient.invalidateQueries({ queryKey: customerKeys.all });
       toast.success(`Updated status for ${ids.length} customers to ${status}`);
     },
     onError: (err: Error) => {
@@ -101,9 +108,9 @@ export function useCustomers(params: GetCustomersParams = {}) {
   const reorderMutation = useMutation({
     mutationFn: (reorderedIds: string[]) => customerService.reorderCustomers(reorderedIds),
     onMutate: async (reorderedIds) => {
-      await queryClient.cancelQueries({ queryKey: [...CUSTOMERS_QUERY_KEY, params] });
+      await queryClient.cancelQueries({ queryKey: customerKeys.list(params) });
 
-      const previousData = queryClient.getQueryData<GetCustomersResult>([...CUSTOMERS_QUERY_KEY, params]);
+      const previousData = queryClient.getQueryData<GetCustomersResult>(customerKeys.list(params));
 
       if (previousData) {
         const idMap = new Map(reorderedIds.map((id, index) => [id, index]));
@@ -113,7 +120,7 @@ export function useCustomers(params: GetCustomersParams = {}) {
           return orderA - orderB;
         });
 
-        queryClient.setQueryData<GetCustomersResult>([...CUSTOMERS_QUERY_KEY, params], {
+        queryClient.setQueryData<GetCustomersResult>(customerKeys.list(params), {
           ...previousData,
           customers: optimisticallyReordered,
         });
@@ -123,7 +130,7 @@ export function useCustomers(params: GetCustomersParams = {}) {
     },
     onError: (err, reorderedIds, context) => {
       if (context?.previousData) {
-        queryClient.setQueryData([...CUSTOMERS_QUERY_KEY, params], context.previousData);
+        queryClient.setQueryData(customerKeys.list(params), context.previousData);
       }
       toast.error("Failed to save reordered list");
     },
@@ -131,7 +138,7 @@ export function useCustomers(params: GetCustomersParams = {}) {
       toast.success("Customer order updated");
     },
     onSettled: () => {
-      queryClient.invalidateQueries({ queryKey: CUSTOMERS_QUERY_KEY });
+      queryClient.invalidateQueries({ queryKey: customerKeys.all });
     },
   });
 
@@ -157,7 +164,7 @@ export function useSavedFilters() {
   const queryClient = useQueryClient();
 
   const savedFiltersQuery = useQuery({
-    queryKey: SAVED_FILTERS_QUERY_KEY,
+    queryKey: filterKeys.all,
     queryFn: () => customerService.getSavedFilters(),
   });
 
@@ -165,7 +172,7 @@ export function useSavedFilters() {
     mutationFn: ({ name, criteria }: { name: string; criteria: FilterCriteria }) =>
       customerService.saveFilter(name, criteria),
     onSuccess: (newFilter) => {
-      queryClient.invalidateQueries({ queryKey: SAVED_FILTERS_QUERY_KEY });
+      queryClient.invalidateQueries({ queryKey: filterKeys.all });
       toast.success(`Filter template "${newFilter.name}" saved`);
     },
     onError: (err: Error) => {
@@ -176,7 +183,7 @@ export function useSavedFilters() {
   const deleteFilterMutation = useMutation({
     mutationFn: (id: string) => customerService.deleteSavedFilter(id),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: SAVED_FILTERS_QUERY_KEY });
+      queryClient.invalidateQueries({ queryKey: filterKeys.all });
       toast.success("Saved filter removed");
     },
   });

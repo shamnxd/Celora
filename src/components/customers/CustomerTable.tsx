@@ -16,21 +16,12 @@ import {
   SortableContext,
   sortableKeyboardCoordinates,
   verticalListSortingStrategy,
-  useSortable,
 } from "@dnd-kit/sortable";
-import { CSS } from "@dnd-kit/utilities";
 import {
-  GripVertical,
   MoreHorizontal,
-  Eye,
-  Pencil,
-  Trash2,
   ChevronLeft,
   ChevronRight,
   ChevronDown,
-  UserCheck,
-  UserMinus,
-  PhoneCall,
   Search,
   Filter,
   X,
@@ -57,6 +48,8 @@ import { Skeleton } from "../ui/skeleton";
 import { Input } from "../ui/input";
 import { Button } from "../ui/button";
 import { Checkbox } from "../ui/checkbox";
+import { SortableRow } from "./SortableRow";
+import { CustomerCardItem } from "./CustomerCardItem";
 
 interface CustomerTableProps {
   customers: Customer[];
@@ -86,223 +79,6 @@ interface CustomerTableProps {
   criteria: FilterCriteria;
   onCriteriaChange: (newCriteria: FilterCriteria) => void;
   availableCompanies: string[];
-}
-
-interface SortableRowProps {
-  customer: Customer;
-  isSelected: boolean;
-  onToggleSelect: (id: string) => void;
-  onViewDetails: (customer: Customer) => void;
-  onEdit: (customer: Customer) => void;
-  onDelete: (customer: Customer) => void;
-}
-
-function SortableRow({
-  customer,
-  isSelected,
-  onToggleSelect,
-  onViewDetails,
-  onEdit,
-  onDelete,
-}: SortableRowProps) {
-  const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
-    id: customer.id,
-  });
-
-  const style = {
-    transform: CSS.Transform.toString(transform),
-    transition,
-    opacity: isDragging ? 0.5 : 1,
-  };
-
-  return (
-    <TableRow
-      ref={setNodeRef}
-      style={style}
-      className={`border-b border-[#EFE7DD] dark:border-[#2A2A2A] hover:bg-[#F8F2E8]/60 dark:hover:bg-neutral-800/60 transition-colors ${
-        isSelected ? "bg-[#FFF5EB] dark:bg-neutral-800/90" : ""
-      }`}
-    >
-      <TableCell className="p-3 text-center w-10">
-        <button
-          {...attributes}
-          {...listeners}
-          className="cursor-grab active:cursor-grabbing text-[#9E9E9E] dark:text-neutral-500 hover:text-[#111111] dark:hover:text-[#F5F5F5] p-1"
-        >
-          <GripVertical className="w-4 h-4" />
-        </button>
-      </TableCell>
-      <TableCell className="p-3 text-center w-10">
-        <Checkbox
-          checked={isSelected}
-          onCheckedChange={() => onToggleSelect(customer.id)}
-        />
-      </TableCell>
-      <TableCell className="p-3">
-        <div className="flex items-center gap-3">
-          <img
-            src={customer.avatar}
-            alt={customer.name}
-            className="w-9 h-9 rounded-full object-cover border border-[#EFE7DD] dark:border-[#2A2A2A]"
-          />
-          <div>
-            <p
-              className="font-semibold text-sm text-[#111111] dark:text-[#F5F5F5] hover:text-[#F89B2D] cursor-pointer"
-              onClick={() => onViewDetails(customer)}
-            >
-              {customer.name}
-            </p>
-            <p className="text-xs text-[#7A7A7A] dark:text-neutral-400">{customer.email}</p>
-          </div>
-        </div>
-      </TableCell>
-      <TableCell className="p-3 text-sm text-[#111111] dark:text-[#F5F5F5] font-medium">{customer.company}</TableCell>
-      <TableCell className="p-3 text-sm text-[#7A7A7A] dark:text-neutral-400">{customer.phone}</TableCell>
-      <TableCell className="p-3">
-        <span
-          className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold capitalize ${
-            customer.status === "active"
-              ? "bg-[#EBF7EE] dark:bg-emerald-950/60 text-[#3DBB63]"
-              : customer.status === "lead" || customer.status === "prospect"
-              ? "bg-[#FFF5EB] dark:bg-orange-950/60 text-[#F89B2D]"
-              : "bg-neutral-100 dark:bg-neutral-800 text-[#9E9E9E] dark:text-neutral-400"
-          }`}
-        >
-          {customer.status === "active" && <UserCheck className="w-3 h-3" />}
-          {(customer.status === "lead" || customer.status === "prospect") && <PhoneCall className="w-3 h-3" />}
-          {customer.status === "inactive" && <UserMinus className="w-3 h-3" />}
-          {customer.status}
-        </span>
-      </TableCell>
-      <TableCell className="p-3 text-sm text-[#7A7A7A]">{customer.lastContact}</TableCell>
-      <TableCell className="p-3 text-right">
-        <DropdownMenu>
-          <DropdownMenuTrigger className="p-1.5 rounded-lg text-[#7A7A7A] hover:text-[#111111] hover:bg-[#F8F2E8] focus:outline-none">
-            <MoreHorizontal className="w-4 h-4" />
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="end" className="w-36 bg-white border border-[#EFE7DD] rounded-lg shadow-lg p-1">
-            <DropdownMenuItem
-              onClick={() => onViewDetails(customer)}
-              className="px-3 py-2 text-xs text-[#111111] hover:bg-[#F8F2E8] rounded-md cursor-pointer flex items-center gap-2"
-            >
-              <Eye className="w-3.5 h-3.5 text-[#7A7A7A]" /> View Details
-            </DropdownMenuItem>
-            <DropdownMenuItem
-              onClick={() => onEdit(customer)}
-              className="px-3 py-2 text-xs text-[#111111] hover:bg-[#F8F2E8] rounded-md cursor-pointer flex items-center gap-2"
-            >
-              <Pencil className="w-3.5 h-3.5 text-[#F89B2D]" /> Edit
-            </DropdownMenuItem>
-            <DropdownMenuItem
-              onClick={() => onDelete(customer)}
-              className="px-3 py-2 text-xs text-[#EF4444] hover:bg-red-50 rounded-md cursor-pointer flex items-center gap-2"
-            >
-              <Trash2 className="w-3.5 h-3.5 text-[#EF4444]" /> Delete
-            </DropdownMenuItem>
-          </DropdownMenuContent>
-        </DropdownMenu>
-      </TableCell>
-    </TableRow>
-  );
-}
-
-function CustomerCardItem({
-  customer,
-  isSelected,
-  onToggleSelect,
-  onViewDetails,
-  onEdit,
-  onDelete,
-}: SortableRowProps) {
-  return (
-    <div
-      className={`p-3.5 rounded-xl border border-[#EFE7DD] dark:border-[#2A2A2A] bg-white dark:bg-[#121212] space-y-2.5 transition-all ${
-        isSelected ? "bg-[#FFF5EB]/60 dark:bg-neutral-800/90 border-[#F89B2D]" : ""
-      }`}
-    >
-      {/* Top Bar: Checkbox + Name & Company + Actions */}
-      <div className="flex items-start justify-between gap-2.5">
-        <div className="flex items-center gap-2.5">
-          <Checkbox
-            checked={isSelected}
-            onCheckedChange={() => onToggleSelect(customer.id)}
-          />
-          <img
-            src={customer.avatar}
-            alt={customer.name}
-            className="w-8 h-8 rounded-full object-cover border border-[#EFE7DD] dark:border-[#2A2A2A] flex-shrink-0"
-          />
-          <div>
-            <h4
-              onClick={() => onViewDetails(customer)}
-              className="text-xs font-bold text-[#111111] dark:text-[#F5F5F5] hover:text-[#F89B2D] cursor-pointer transition-colors"
-            >
-              {customer.name}
-            </h4>
-            <p className="text-[11px] text-[#7A7A7A] dark:text-neutral-400">{customer.company}</p>
-          </div>
-        </div>
-
-        <DropdownMenu>
-          <DropdownMenuTrigger className="p-1 rounded-lg hover:bg-[#F8F2E8] dark:hover:bg-neutral-800 text-[#7A7A7A] dark:text-neutral-400 hover:text-[#111111] dark:hover:text-[#F5F5F5] transition-colors outline-none cursor-pointer">
-            <MoreHorizontal className="w-3.5 h-3.5" />
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="end" className="bg-white dark:bg-[#1E1E1E] border border-[#EFE7DD] dark:border-[#2A2A2A] text-[#111111] dark:text-[#F5F5F5] rounded-xl shadow-xs p-1 min-w-36 z-50">
-            <DropdownMenuItem
-              onClick={() => onViewDetails(customer)}
-              className="text-xs font-medium gap-2 hover:bg-[#F8F2E8] dark:hover:bg-neutral-800 cursor-pointer"
-            >
-              <Eye className="w-3.5 h-3.5" /> View Details
-            </DropdownMenuItem>
-            <DropdownMenuItem
-              onClick={() => onEdit(customer)}
-              className="text-xs font-medium gap-2 hover:bg-[#F8F2E8] dark:hover:bg-neutral-800 cursor-pointer"
-            >
-              <Pencil className="w-3.5 h-3.5" /> Edit Record
-            </DropdownMenuItem>
-            <DropdownMenuItem
-              onClick={() => onDelete(customer)}
-              className="text-xs font-medium gap-2 text-[#EF4444] hover:bg-red-50 dark:hover:bg-red-950/40 cursor-pointer"
-            >
-              <Trash2 className="w-3.5 h-3.5 text-[#EF4444]" /> Delete
-            </DropdownMenuItem>
-          </DropdownMenuContent>
-        </DropdownMenu>
-      </div>
-
-      {/* Details Row: Email, Phone, Status, Date */}
-      <div className="pt-2 border-t border-[#EFE7DD]/60 dark:border-[#2A2A2A]/60 grid grid-cols-2 gap-2 text-[11px]">
-        <div>
-          <span className="text-[9px] text-[#7A7A7A] dark:text-neutral-500 uppercase font-bold block">Email</span>
-          <span className="text-[#111111] dark:text-[#F5F5F5] truncate block font-medium">{customer.email}</span>
-        </div>
-        <div>
-          <span className="text-[9px] text-[#7A7A7A] dark:text-neutral-500 uppercase font-bold block">Phone</span>
-          <span className="text-[#111111] dark:text-[#F5F5F5] truncate block font-medium">{customer.phone}</span>
-        </div>
-        <div className="mt-0.5">
-          <span className="text-[9px] text-[#7A7A7A] dark:text-neutral-500 uppercase font-bold block">Status</span>
-          <span
-            className={`inline-block px-2 py-0.5 rounded-full text-[10px] font-bold capitalize mt-0.5 ${
-              customer.status === "active"
-                ? "bg-[#EBF7EE] dark:bg-emerald-950/60 text-[#3DBB63]"
-                : customer.status === "lead"
-                ? "bg-[#FFF5EB] dark:bg-orange-950/60 text-[#F89B2D]"
-                : customer.status === "prospect"
-                ? "bg-[#FFF5EB] dark:bg-orange-950/60 text-[#F89B2D]"
-                : "bg-neutral-100 dark:bg-neutral-800 text-[#9E9E9E] dark:text-neutral-400"
-            }`}
-          >
-            {customer.status}
-          </span>
-        </div>
-        <div className="mt-0.5">
-          <span className="text-[9px] text-[#7A7A7A] dark:text-neutral-500 uppercase font-bold block">Last Contact</span>
-          <span className="text-[#7A7A7A] dark:text-neutral-400 font-medium block mt-0.5">{customer.lastContact}</span>
-        </div>
-      </div>
-    </div>
-  );
 }
 
 export function CustomerTable({
