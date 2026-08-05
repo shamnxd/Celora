@@ -1,12 +1,85 @@
 "use client";
 
+import { useState, useEffect } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { LayoutDashboard, Users } from "lucide-react";
+import {
+  LayoutDashboard,
+  Users,
+  Sun,
+  Moon,
+  User,
+  Settings,
+  LogOut,
+} from "lucide-react";
 import { Logo } from "../../components/Logo";
+import { useTheme } from "next-themes";
+import {
+  DropdownMenu,
+  DropdownMenuTrigger,
+  DropdownMenuContent,
+  DropdownMenuItem,
+} from "../../components/ui/dropdown-menu";
 
 interface DashboardLayoutProps {
   children: React.ReactNode;
+}
+
+function ThemeToggle() {
+  const { theme, setTheme } = useTheme();
+  const [mounted, setMounted] = useState(false);
+
+  // Avoid hydration mismatch by rendering after mounting
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  if (!mounted) {
+    return (
+      <div className="w-9 h-9 rounded-lg border border-[#EFE7DD] bg-transparent" />
+    );
+  }
+
+  return (
+    <button
+      onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
+      className="w-9 h-9 rounded-lg border border-[#EFE7DD] bg-transparent flex items-center justify-center text-[#7A7A7A] hover:text-[#111111] hover:bg-[#F8F2E8] dark:hover:bg-neutral-800 transition-all cursor-pointer focus:outline-none"
+      aria-label="Toggle theme"
+    >
+      {theme === "dark" ? (
+        <Sun className="w-4 h-4 text-[#F89B2D]" />
+      ) : (
+        <Moon className="w-4 h-4" />
+      )}
+    </button>
+  );
+}
+
+function ProfileDropdown() {
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger className="focus:outline-none cursor-pointer">
+        <div className="w-9 h-9 rounded-full bg-[#111111] text-white flex items-center justify-center text-xs font-semibold hover:opacity-90 transition-opacity">
+          JD
+        </div>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end" className="w-48 bg-white border border-[#EFE7DD] rounded-lg shadow-lg p-1">
+        <div className="px-3 py-2 border-b border-[#EFE7DD] mb-1">
+          <p className="text-xs font-bold text-[#111111]">John Doe</p>
+          <p className="text-[10px] text-[#7A7A7A]">john.doe@example.com</p>
+        </div>
+        <DropdownMenuItem className="px-3 py-2 text-xs text-[#111111] hover:bg-[#F8F2E8] rounded-md cursor-pointer flex items-center gap-2">
+          <User className="w-3.5 h-3.5 text-[#7A7A7A]" /> My Profile
+        </DropdownMenuItem>
+        <DropdownMenuItem className="px-3 py-2 text-xs text-[#111111] hover:bg-[#F8F2E8] rounded-md cursor-pointer flex items-center gap-2">
+          <Settings className="w-3.5 h-3.5 text-[#7A7A7A]" /> Settings
+        </DropdownMenuItem>
+        <DropdownMenuItem className="px-3 py-2 text-xs text-[#EF4444] hover:bg-red-50 rounded-md cursor-pointer flex items-center gap-2 border-t border-[#EFE7DD] mt-1 pt-2">
+          <LogOut className="w-3.5 h-3.5 text-[#EF4444]" /> Log Out
+        </DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
 }
 
 export default function DashboardLayout({ children }: DashboardLayoutProps) {
@@ -70,6 +143,11 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
           <h2 className="text-lg font-semibold text-[#111111]">
             CRM Dashboard
           </h2>
+
+          <div className="flex items-center gap-3">
+            <ThemeToggle />
+            <ProfileDropdown />
+          </div>
         </header>
 
         {/* Scrollable Main Content */}
