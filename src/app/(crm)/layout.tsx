@@ -8,7 +8,6 @@ import {
   Users,
   Sun,
   Moon,
-  User,
   Settings,
   LogOut,
   ChevronLeft,
@@ -16,14 +15,8 @@ import {
   Handshake,
   CheckSquare,
 } from "lucide-react";
-import { Logo, LogoIcon } from "../../components/Logo";
+import { LogoIcon } from "../../components/Logo";
 import { useTheme } from "next-themes";
-import {
-  DropdownMenu,
-  DropdownMenuTrigger,
-  DropdownMenuContent,
-  DropdownMenuItem,
-} from "../../components/ui/dropdown-menu";
 
 interface DashboardLayoutProps {
   children: React.ReactNode;
@@ -33,15 +26,12 @@ function ThemeToggle() {
   const { theme, setTheme } = useTheme();
   const [mounted, setMounted] = useState(false);
 
-  // Avoid hydration mismatch by rendering after mounting
   useEffect(() => {
     setMounted(true);
   }, []);
 
   if (!mounted) {
-    return (
-      <div className="w-9 h-9" />
-    );
+    return <div className="w-9 h-9" />;
   }
 
   return (
@@ -59,36 +49,19 @@ function ThemeToggle() {
   );
 }
 
-function ProfileDropdown() {
+function ProfileDisplay() {
   return (
-    <DropdownMenu>
-      <DropdownMenuTrigger className="focus:outline-none cursor-pointer">
-        <div className="flex items-center gap-2.5 hover:opacity-85 transition-opacity">
-          <div className="w-9 h-9 rounded-full bg-[#111111] text-white flex items-center justify-center text-xs font-semibold flex-shrink-0">
-            JD
-          </div>
-          <div className="text-left hidden sm:block">
-            <p className="text-xs font-bold text-[#111111] leading-none">John Doe</p>
-            <p className="text-[10px] text-[#7A7A7A] mt-1.5 leading-none font-medium">Admin</p>
-          </div>
-        </div>
-      </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="w-48 bg-white border border-[#EFE7DD] rounded-lg shadow-lg p-1">
-        <div className="px-3 py-2 border-b border-[#EFE7DD] mb-1">
-          <p className="text-xs font-bold text-[#111111]">John Doe</p>
-          <p className="text-[10px] text-[#7A7A7A]">john.doe@example.com</p>
-        </div>
-        <DropdownMenuItem className="px-3 py-2 text-xs text-[#111111] hover:bg-[#F8F2E8] rounded-md cursor-pointer flex items-center gap-2">
-          <User className="w-3.5 h-3.5 text-[#7A7A7A]" /> My Profile
-        </DropdownMenuItem>
-        <DropdownMenuItem className="px-3 py-2 text-xs text-[#111111] hover:bg-[#F8F2E8] rounded-md cursor-pointer flex items-center gap-2">
-          <Settings className="w-3.5 h-3.5 text-[#7A7A7A]" /> Settings
-        </DropdownMenuItem>
-        <DropdownMenuItem className="px-3 py-2 text-xs text-[#EF4444] hover:bg-red-50 rounded-md cursor-pointer flex items-center gap-2 border-t border-[#EFE7DD] mt-1 pt-2">
-          <LogOut className="w-3.5 h-3.5 text-[#EF4444]" /> Log Out
-        </DropdownMenuItem>
-      </DropdownMenuContent>
-    </DropdownMenu>
+    <div className="flex items-center gap-2.5 hover:opacity-85 transition-opacity cursor-pointer">
+      <img
+        src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=80&auto=format&fit=crop&q=80"
+        alt="John Doe"
+        className="w-9 h-9 rounded-full object-cover border-2 border-[#EFE7DD] flex-shrink-0"
+      />
+      <div className="text-left hidden sm:block">
+        <p className="text-xs font-bold text-[#111111] leading-none">John Doe</p>
+        <p className="text-[10px] text-[#7A7A7A] mt-1.5 leading-none font-medium">Admin</p>
+      </div>
+    </div>
   );
 }
 
@@ -191,18 +164,17 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
           </nav>
         </div>
 
+        {/* Sidebar Footer — Log Out */}
         <div className="pt-6 border-t border-[#EFE7DD]">
-          <div className={`flex items-center gap-3 ${isCollapsed ? "justify-center" : ""}`}>
-            <div className="w-9 h-9 rounded-full bg-[#111111] text-white flex items-center justify-center text-xs font-semibold flex-shrink-0">
-              JD
-            </div>
-            {!isCollapsed && (
-              <div>
-                <p className="text-sm font-semibold text-[#111111]">John Doe</p>
-                <p className="text-xs text-[#7A7A7A]">Admin</p>
-              </div>
-            )}
-          </div>
+          <button
+            className={`flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-[#EF4444] hover:bg-red-50 transition-all cursor-pointer w-full ${
+              isCollapsed ? "justify-center px-0 w-12 h-11 mx-auto" : ""
+            }`}
+            title={isCollapsed ? "Log Out" : undefined}
+          >
+            <LogOut className="w-5 h-5 flex-shrink-0" />
+            {!isCollapsed && <span>Log Out</span>}
+          </button>
         </div>
       </aside>
 
@@ -210,21 +182,21 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
       <div className="flex-1 flex flex-col h-full overflow-hidden bg-white">
         {/* Fixed Header */}
         <header className="h-16 bg-white border-b border-[#EFE7DD] pl-8 pr-12 flex items-center flex-shrink-0">
-          <div className="w-full max-w-[1280px] mx-auto flex items-center justify-between">
+          <div className="w-full max-w-[1350px] mx-auto flex items-center justify-between">
             <h2 className="text-lg font-semibold text-[#111111]">
               CRM Dashboard
             </h2>
 
             <div className="flex items-center gap-3">
               <ThemeToggle />
-              <ProfileDropdown />
+              <ProfileDisplay />
             </div>
           </div>
         </header>
 
         {/* Scrollable Main Content */}
-        <main className="flex-1 overflow-y-auto p-8 w-full">
-          <div className="max-w-[1280px] mx-auto">
+        <main className="flex-1 overflow-y-auto px-8 pt-5 pb-8 w-full">
+          <div className="max-w-[1350px] mx-auto">
             {children}
           </div>
         </main>
