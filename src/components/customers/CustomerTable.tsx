@@ -51,6 +51,7 @@ import {
 import { Skeleton } from "../ui/skeleton";
 import { Input } from "../ui/input";
 import { Button } from "../ui/button";
+import { Checkbox } from "../ui/checkbox";
 
 interface CustomerTableProps {
   customers: Customer[];
@@ -123,11 +124,9 @@ function SortableRow({
         </button>
       </TableCell>
       <TableCell className="p-3 text-center w-10">
-        <input
-          type="checkbox"
+        <Checkbox
           checked={isSelected}
-          onChange={() => onToggleSelect(customer.id)}
-          className="w-4 h-4 rounded border-[#EFE7DD] text-[#F89B2D] focus:ring-[#F89B2D]"
+          onCheckedChange={() => onToggleSelect(customer.id)}
         />
       </TableCell>
       <TableCell className="p-3">
@@ -291,11 +290,9 @@ export function CustomerTable({
                 Move
               </TableHead>
               <TableHead className="p-3 w-10 text-center">
-                <input
-                  type="checkbox"
+                <Checkbox
                   checked={isAllSelected}
-                  onChange={onToggleSelectAll}
-                  className="w-4 h-4 rounded border-[#EFE7DD] text-[#F89B2D] focus:ring-[#F89B2D]"
+                  onCheckedChange={onToggleSelectAll}
                 />
               </TableHead>
               <TableHead
