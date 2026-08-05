@@ -135,7 +135,7 @@ export function FilterSidebar({
               onClick={() => setSaveModalOpen(!saveModalOpen)}
               className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-[#EFE7DD] dark:border-[#2A2A2A] text-xs font-semibold transition-all cursor-pointer ${
                 saveModalOpen
-                  ? "bg-[#FFF5EB] dark:bg-orange-950/60 text-[#F89B2D] border-[#F89B2D]"
+                  ? "bg-[#FFF5EB] dark:bg-neutral-800 text-[#F89B2D] border-[#F89B2D]"
                   : "bg-white dark:bg-[#121212] text-[#7A7A7A] dark:text-neutral-400 hover:text-[#111111] dark:hover:text-[#F5F5F5] hover:border-[#F89B2D]"
               }`}
             >
