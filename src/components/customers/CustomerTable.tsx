@@ -1,6 +1,5 @@
 "use client";
 
-import { useState } from "react";
 import {
   DndContext,
   closestCenter,
@@ -30,8 +29,28 @@ import {
   UserCheck,
   UserMinus,
   PhoneCall,
+  Search,
+  Filter,
+  X,
 } from "lucide-react";
 import { Customer, SortField, SortOrder } from "../../types/customer";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "../ui/table";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "../ui/dropdown-menu";
+import { Skeleton } from "../ui/skeleton";
+import { Input } from "../ui/input";
+import { Button } from "../ui/button";
 
 interface CustomerTableProps {
   customers: Customer[];
@@ -52,6 +71,11 @@ interface CustomerTableProps {
   onDelete: (customer: Customer) => void;
   onReorder: (reorderedIds: string[]) => void;
   isLoading: boolean;
+  search: string;
+  onSearchChange: (value: string) => void;
+  onToggleFilters: () => void;
+  activeFilterCount: number;
+  onResetFilters: () => void;
 }
 
 interface SortableRowProps {
@@ -81,17 +105,15 @@ function SortableRow({
     opacity: isDragging ? 0.5 : 1,
   };
 
-  const [menuOpen, setMenuOpen] = useState(false);
-
   return (
-    <tr
+    <TableRow
       ref={setNodeRef}
       style={style}
       className={`border-b border-[#EFE7DD] hover:bg-[#F8F2E8]/60 transition-colors ${
         isSelected ? "bg-[#FFF5EB]" : ""
       }`}
     >
-      <td className="p-3 text-center">
+      <TableCell className="p-3 text-center w-10">
         <button
           {...attributes}
           {...listeners}
@@ -99,16 +121,16 @@ function SortableRow({
         >
           <GripVertical className="w-4 h-4" />
         </button>
-      </td>
-      <td className="p-3 text-center">
+      </TableCell>
+      <TableCell className="p-3 text-center w-10">
         <input
           type="checkbox"
           checked={isSelected}
           onChange={() => onToggleSelect(customer.id)}
           className="w-4 h-4 rounded border-[#EFE7DD] text-[#F89B2D] focus:ring-[#F89B2D]"
         />
-      </td>
-      <td className="p-3">
+      </TableCell>
+      <TableCell className="p-3">
         <div className="flex items-center gap-3">
           <img
             src={customer.avatar}
@@ -116,73 +138,63 @@ function SortableRow({
             className="w-9 h-9 rounded-full object-cover border border-[#EFE7DD]"
           />
           <div>
-            <p className="font-semibold text-sm text-[#111111] hover:text-[#F89B2D] cursor-pointer" onClick={() => onViewDetails(customer)}>
+            <p
+              className="font-semibold text-sm text-[#111111] hover:text-[#F89B2D] cursor-pointer"
+              onClick={() => onViewDetails(customer)}
+            >
               {customer.name}
             </p>
             <p className="text-xs text-[#7A7A7A]">{customer.email}</p>
           </div>
         </div>
-      </td>
-      <td className="p-3 text-sm text-[#111111] font-medium">{customer.company}</td>
-      <td className="p-3 text-sm text-[#7A7A7A]">{customer.phone}</td>
-      <td className="p-3">
+      </TableCell>
+      <TableCell className="p-3 text-sm text-[#111111] font-medium">{customer.company}</TableCell>
+      <TableCell className="p-3 text-sm text-[#7A7A7A]">{customer.phone}</TableCell>
+      <TableCell className="p-3">
         <span
           className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold capitalize ${
             customer.status === "active"
               ? "bg-[#EBF7EE] text-[#3DBB63]"
-              : customer.status === "lead"
+              : customer.status === "lead" || customer.status === "prospect"
               ? "bg-[#FFF5EB] text-[#F89B2D]"
               : "bg-neutral-100 text-[#9E9E9E]"
           }`}
         >
           {customer.status === "active" && <UserCheck className="w-3 h-3" />}
-          {customer.status === "lead" && <PhoneCall className="w-3 h-3" />}
+          {(customer.status === "lead" || customer.status === "prospect") && <PhoneCall className="w-3 h-3" />}
           {customer.status === "inactive" && <UserMinus className="w-3 h-3" />}
           {customer.status}
         </span>
-      </td>
-      <td className="p-3 text-sm text-[#7A7A7A]">{customer.lastContact}</td>
-      <td className="p-3 text-right relative">
-        <button
-          onClick={() => setMenuOpen(!menuOpen)}
-          className="p-1.5 rounded-lg text-[#7A7A7A] hover:text-[#111111] hover:bg-[#F8F2E8]"
-        >
-          <MoreHorizontal className="w-4 h-4" />
-        </button>
-
-        {menuOpen && (
-          <div className="absolute right-3 mt-1 w-36 bg-white border border-[#EFE7DD] rounded-[14px] shadow-lg py-1 z-30">
-            <button
-              onClick={() => {
-                setMenuOpen(false);
-                onViewDetails(customer);
-              }}
-              className="w-full text-left px-3 py-2 text-xs text-[#111111] hover:bg-[#F8F2E8] flex items-center gap-2"
+      </TableCell>
+      <TableCell className="p-3 text-sm text-[#7A7A7A]">{customer.lastContact}</TableCell>
+      <TableCell className="p-3 text-right">
+        <DropdownMenu>
+          <DropdownMenuTrigger className="p-1.5 rounded-lg text-[#7A7A7A] hover:text-[#111111] hover:bg-[#F8F2E8] focus:outline-none">
+            <MoreHorizontal className="w-4 h-4" />
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end" className="w-36 bg-white border border-[#EFE7DD] rounded-lg shadow-lg p-1">
+            <DropdownMenuItem
+              onClick={() => onViewDetails(customer)}
+              className="px-3 py-2 text-xs text-[#111111] hover:bg-[#F8F2E8] rounded-md cursor-pointer flex items-center gap-2"
             >
               <Eye className="w-3.5 h-3.5 text-[#7A7A7A]" /> View Details
-            </button>
-            <button
-              onClick={() => {
-                setMenuOpen(false);
-                onEdit(customer);
-              }}
-              className="w-full text-left px-3 py-2 text-xs text-[#111111] hover:bg-[#F8F2E8] flex items-center gap-2"
+            </DropdownMenuItem>
+            <DropdownMenuItem
+              onClick={() => onEdit(customer)}
+              className="px-3 py-2 text-xs text-[#111111] hover:bg-[#F8F2E8] rounded-md cursor-pointer flex items-center gap-2"
             >
-              <Pencil className="w-3.5 h-3.5 text-[#7A7A7A]" /> Edit
-            </button>
-            <button
-              onClick={() => {
-                setMenuOpen(false);
-                onDelete(customer);
-              }}
-              className="w-full text-left px-3 py-2 text-xs text-[#EF4444] hover:bg-red-50 flex items-center gap-2"
+              <Pencil className="w-3.5 h-3.5 text-[#F89B2D]" /> Edit
+            </DropdownMenuItem>
+            <DropdownMenuItem
+              onClick={() => onDelete(customer)}
+              className="px-3 py-2 text-xs text-[#EF4444] hover:bg-red-50 rounded-md cursor-pointer flex items-center gap-2"
             >
               <Trash2 className="w-3.5 h-3.5 text-[#EF4444]" /> Delete
-            </button>
-          </div>
-        )}
-      </td>
-    </tr>
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
+      </TableCell>
+    </TableRow>
   );
 }
 
@@ -205,11 +217,18 @@ export function CustomerTable({
   onDelete,
   onReorder,
   isLoading,
+  search,
+  onSearchChange,
+  onToggleFilters,
+  activeFilterCount,
+  onResetFilters,
 }: CustomerTableProps) {
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 5 } }),
     useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates })
   );
+
+  const isAllSelected = customers.length > 0 && selectedIds.length === customers.length;
 
   const handleDragEnd = (event: DragEndEvent) => {
     const { active, over } = event;
@@ -221,62 +240,131 @@ export function CustomerTable({
     }
   };
 
-  const isAllSelected = customers.length > 0 && customers.every((c) => selectedIds.includes(c.id));
-
   return (
-    <div className="bg-white rounded-[24px] shadow-[0_10px_40px_rgba(0,0,0,0.06)] border border-[#EFE7DD] overflow-hidden">
+    <div className="bg-white rounded-xl shadow-[0_10px_40px_rgba(0,0,0,0.06)] border border-[#EFE7DD] overflow-hidden">
+      {/* Top Search & Filter Trigger Bar (Moved inside Table Card) */}
+      <div className="p-4 border-b border-[#EFE7DD] flex flex-col sm:flex-row items-center justify-between gap-3 bg-white">
+        <div className="relative w-full sm:max-w-xs">
+          <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-[#7A7A7A] z-10" />
+          <Input
+            type="text"
+            placeholder="Quick search by name, email, or company..."
+            value={search}
+            onChange={(e) => onSearchChange(e.target.value)}
+            className="w-full pl-10 pr-4 h-11 bg-white border border-[#EFE7DD] rounded-lg text-sm text-[#111111] placeholder-[#9E9E9E]"
+          />
+        </div>
+
+        <div className="flex items-center gap-3 w-full sm:w-auto justify-end">
+          {activeFilterCount > 0 && (
+            <button
+              onClick={onResetFilters}
+              className="flex items-center gap-1 text-xs text-[#EF4444] font-semibold hover:underline"
+            >
+              <X className="w-3.5 h-3.5" /> Reset Filters
+            </button>
+          )}
+
+          <Button
+            onClick={onToggleFilters}
+            className="w-full sm:w-auto flex items-center justify-center gap-2 px-5 h-11 rounded-lg bg-[#111111] text-white font-medium text-sm hover:bg-neutral-800 transition-all shadow-sm border-none"
+          >
+            <Filter className="w-4 h-4 text-[#F89B2D]" />
+            Filters
+            <kbd className="hidden sm:inline-flex items-center gap-0.5 rounded px-1.5 py-0.5 text-[10px] font-semibold text-[#F89B2D] bg-[#222222] border border-neutral-700">
+              ⌘K
+            </kbd>
+            {activeFilterCount > 0 && (
+              <span className="w-5 h-5 rounded-full bg-[#F89B2D] text-white text-[11px] font-bold flex items-center justify-center ml-1">
+                {activeFilterCount}
+              </span>
+            )}
+          </Button>
+        </div>
+      </div>
+
       <div className="overflow-x-auto">
-        <table className="w-full text-left border-collapse">
-          <thead>
-            <tr className="bg-[#F8F2E8]/70 border-b border-[#EFE7DD] text-xs font-bold text-[#7A7A7A] uppercase tracking-wider">
-              <th className="p-3 w-10 text-center"></th>
-              <th className="p-3 w-10 text-center">
+        <Table className="w-full text-left border-collapse">
+          <TableHeader className="bg-[#F8F2E8]/60 border-b border-[#EFE7DD]">
+            <TableRow>
+              <TableHead className="p-3 w-10 text-center text-xs font-bold text-[#7A7A7A] uppercase tracking-wider">
+                Move
+              </TableHead>
+              <TableHead className="p-3 w-10 text-center">
                 <input
                   type="checkbox"
                   checked={isAllSelected}
                   onChange={onToggleSelectAll}
                   className="w-4 h-4 rounded border-[#EFE7DD] text-[#F89B2D] focus:ring-[#F89B2D]"
                 />
-              </th>
-              <th className="p-3 cursor-pointer" onClick={() => onSortChange("name")}>
-                <div className="flex items-center gap-1.5">
+              </TableHead>
+              <TableHead
+                onClick={() => onSortChange("name")}
+                className="p-3 text-xs font-bold text-[#7A7A7A] uppercase tracking-wider cursor-pointer hover:text-[#111111]"
+              >
+                <div className="flex items-center gap-1">
                   Customer
-                  <ArrowUpDown className="w-3 h-3 text-[#7A7A7A]" />
+                  <ArrowUpDown className="w-3 h-3" />
                 </div>
-              </th>
-              <th className="p-3 cursor-pointer" onClick={() => onSortChange("company")}>
-                <div className="flex items-center gap-1.5">
+              </TableHead>
+              <TableHead
+                onClick={() => onSortChange("company")}
+                className="p-3 text-xs font-bold text-[#7A7A7A] uppercase tracking-wider cursor-pointer hover:text-[#111111]"
+              >
+                <div className="flex items-center gap-1">
                   Company
-                  <ArrowUpDown className="w-3 h-3 text-[#7A7A7A]" />
+                  <ArrowUpDown className="w-3 h-3" />
                 </div>
-              </th>
-              <th className="p-3">Phone</th>
-              <th className="p-3">Status</th>
-              <th className="p-3 cursor-pointer" onClick={() => onSortChange("lastContact")}>
-                <div className="flex items-center gap-1.5">
+              </TableHead>
+              <TableHead className="p-3 text-xs font-bold text-[#7A7A7A] uppercase tracking-wider">
+                Phone
+              </TableHead>
+              <TableHead className="p-3 text-xs font-bold text-[#7A7A7A] uppercase tracking-wider">
+                Status
+              </TableHead>
+              <TableHead
+                onClick={() => onSortChange("lastContact")}
+                className="p-3 text-xs font-bold text-[#7A7A7A] uppercase tracking-wider cursor-pointer hover:text-[#111111]"
+              >
+                <div className="flex items-center gap-1">
                   Last Contact
-                  <ArrowUpDown className="w-3 h-3 text-[#7A7A7A]" />
+                  <ArrowUpDown className="w-3 h-3" />
                 </div>
-              </th>
-              <th className="p-3 text-right">Actions</th>
-            </tr>
-          </thead>
-          <tbody>
+              </TableHead>
+              <TableHead className="p-3 text-right text-xs font-bold text-[#7A7A7A] uppercase tracking-wider">
+                Actions
+              </TableHead>
+            </TableRow>
+          </TableHeader>
+
+          <TableBody>
             {isLoading ? (
-              Array.from({ length: 5 }).map((_, i) => (
-                <tr key={i} className="border-b border-[#EFE7DD] animate-pulse">
-                  <td colSpan={8} className="p-4">
-                    <div className="h-6 bg-neutral-100 rounded-lg w-full" />
-                  </td>
-                </tr>
+              Array.from({ length: 5 }).map((_, idx) => (
+                <TableRow key={idx} className="border-b border-[#EFE7DD]">
+                  <TableCell className="p-3 text-center"><Skeleton className="h-4 w-4 mx-auto bg-[#F8F2E8]" /></TableCell>
+                  <TableCell className="p-3 text-center"><Skeleton className="h-4 w-4 mx-auto bg-[#F8F2E8]" /></TableCell>
+                  <TableCell className="p-3">
+                    <div className="flex items-center gap-3">
+                      <Skeleton className="w-9 h-9 rounded-full bg-[#F8F2E8]" />
+                      <div className="space-y-1">
+                        <Skeleton className="h-4 w-28 bg-[#F8F2E8]" />
+                        <Skeleton className="h-3 w-36 bg-[#F8F2E8]" />
+                      </div>
+                    </div>
+                  </TableCell>
+                  <TableCell className="p-3"><Skeleton className="h-4 w-24 bg-[#F8F2E8]" /></TableCell>
+                  <TableCell className="p-3"><Skeleton className="h-4 w-24 bg-[#F8F2E8]" /></TableCell>
+                  <TableCell className="p-3"><Skeleton className="h-6 w-20 rounded-full bg-[#F8F2E8]" /></TableCell>
+                  <TableCell className="p-3"><Skeleton className="h-4 w-20 bg-[#F8F2E8]" /></TableCell>
+                  <TableCell className="p-3 text-right"><Skeleton className="h-6 w-6 ml-auto rounded-lg bg-[#F8F2E8]" /></TableCell>
+                </TableRow>
               ))
             ) : customers.length === 0 ? (
-              <tr>
-                <td colSpan={8} className="p-12 text-center text-[#7A7A7A]">
-                  <p className="text-base font-semibold text-[#111111]">No customers found</p>
-                  <p className="text-xs mt-1">Try tweaking your search or filter parameters.</p>
-                </td>
-              </tr>
+              <TableRow>
+                <TableCell colSpan={8} className="p-12 text-center text-sm text-[#7A7A7A]">
+                  No customers found matching criteria.
+                </TableCell>
+              </TableRow>
             ) : (
               <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
                 <SortableContext items={customers.map((c) => c.id)} strategy={verticalListSortingStrategy}>
@@ -294,49 +382,46 @@ export function CustomerTable({
                 </SortableContext>
               </DndContext>
             )}
-          </tbody>
-        </table>
+          </TableBody>
+        </Table>
       </div>
 
-      {/* Pagination Controls */}
+      {/* Pagination Footer */}
       <div className="p-4 border-t border-[#EFE7DD] flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[#7A7A7A]">
-        <div className="flex items-center gap-3">
-          <span>
-            Showing <strong className="text-[#111111]">{customers.length}</strong> of{" "}
-            <strong className="text-[#111111]">{totalCount}</strong> entries
-          </span>
-          <div className="flex items-center gap-1.5 ml-2">
-            <span>Per page:</span>
-            <select
-              value={pageSize}
-              onChange={(e) => onPageSizeChange(Number(e.target.value))}
-              className="bg-white border border-[#EFE7DD] rounded-lg px-2 py-1 text-xs text-[#111111]"
-            >
-              <option value={10}>10</option>
-              <option value={25}>25</option>
-              <option value={50}>50</option>
-            </select>
-          </div>
+        <div className="flex items-center gap-2">
+          <span>Show</span>
+          <select
+            value={pageSize}
+            onChange={(e) => onPageSizeChange(Number(e.target.value))}
+            className="px-2 py-1 bg-white border border-[#EFE7DD] rounded-lg text-[#111111] focus:outline-none"
+          >
+            <option value={10}>10</option>
+            <option value={25}>25</option>
+            <option value={50}>50</option>
+          </select>
+          <span>per page (Total {totalCount} records)</span>
         </div>
 
         <div className="flex items-center gap-2">
-          <button
-            onClick={() => onPageChange(currentPage - 1)}
-            disabled={currentPage <= 1}
-            className="flex items-center gap-1 px-3 py-1.5 rounded-lg border border-[#EFE7DD] hover:bg-[#F8F2E8] disabled:opacity-40 transition-all font-medium text-[#111111]"
-          >
-            <ChevronLeft className="w-3.5 h-3.5" /> Previous
-          </button>
-          <span className="font-semibold text-[#111111] px-2">
+          <span>
             Page {currentPage} of {totalPages}
           </span>
-          <button
-            onClick={() => onPageChange(currentPage + 1)}
-            disabled={currentPage >= totalPages}
-            className="flex items-center gap-1 px-3 py-1.5 rounded-lg border border-[#EFE7DD] hover:bg-[#F8F2E8] disabled:opacity-40 transition-all font-medium text-[#111111]"
-          >
-            Next <ChevronRight className="w-3.5 h-3.5" />
-          </button>
+          <div className="flex items-center gap-1 ml-2">
+            <button
+              onClick={() => onPageChange(currentPage - 1)}
+              disabled={currentPage <= 1}
+              className="p-1.5 rounded-lg border border-[#EFE7DD] hover:bg-[#F8F2E8] disabled:opacity-40 transition-all"
+            >
+              <ChevronLeft className="w-4 h-4" />
+            </button>
+            <button
+              onClick={() => onPageChange(currentPage + 1)}
+              disabled={currentPage >= totalPages}
+              className="p-1.5 rounded-lg border border-[#EFE7DD] hover:bg-[#F8F2E8] disabled:opacity-40 transition-all"
+            >
+              <ChevronRight className="w-4 h-4" />
+            </button>
+          </div>
         </div>
       </div>
     </div>

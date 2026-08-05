@@ -37,7 +37,7 @@ export default function OverviewDashboardPage() {
 
       {/* Recent Contact Activity Section */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <div className="lg:col-span-2 bg-white rounded-[24px] shadow-[0_10px_40px_rgba(0,0,0,0.06)] border border-[#EFE7DD] p-6 space-y-4">
+        <div className="lg:col-span-2 bg-white rounded-xl shadow-[0_10px_40px_rgba(0,0,0,0.06)] border border-[#EFE7DD] p-6 space-y-4">
           <div className="flex items-center justify-between border-b border-[#EFE7DD] pb-4">
             <h3 className="text-base font-bold text-[#111111]">Recent Customer Interactions</h3>
             <Link href="/customers" className="text-xs font-semibold text-[#F89B2D] hover:underline">
@@ -54,7 +54,7 @@ export default function OverviewDashboardPage() {
               customers.map((cust) => (
                 <div
                   key={cust.id}
-                  className="flex items-center justify-between p-3.5 bg-[#F8F2E8]/40 hover:bg-[#F8F2E8] rounded-[16px] transition-colors"
+                  className="flex items-center justify-between p-3.5 bg-[#F8F2E8]/40 hover:bg-[#F8F2E8] rounded-lg transition-colors"
                 >
                   <div className="flex items-center gap-3">
                     <img
@@ -88,7 +88,7 @@ export default function OverviewDashboardPage() {
         </div>
 
         {/* Quick Actions Panel */}
-        <div className="bg-white rounded-[24px] shadow-[0_10px_40px_rgba(0,0,0,0.06)] border border-[#EFE7DD] p-6 space-y-4">
+        <div className="bg-white rounded-xl shadow-[0_10px_40px_rgba(0,0,0,0.06)] border border-[#EFE7DD] p-6 space-y-4">
           <h3 className="text-base font-bold text-[#111111] border-b border-[#EFE7DD] pb-4">
             Quick Actions
           </h3>
@@ -96,7 +96,7 @@ export default function OverviewDashboardPage() {
           <div className="space-y-3">
             <Link
               href="/customers"
-              className="w-full flex items-center gap-3 p-3.5 rounded-[16px] bg-[#F8F2E8] text-[#111111] hover:bg-[#FFF5EB] transition-colors text-xs font-semibold"
+              className="w-full flex items-center gap-3 p-3.5 rounded-lg bg-[#F8F2E8] text-[#111111] hover:bg-[#FFF5EB] transition-colors text-xs font-semibold"
             >
               <div className="w-8 h-8 rounded-full bg-[#F89B2D] text-white flex items-center justify-center">
                 <UserPlus className="w-4 h-4" />

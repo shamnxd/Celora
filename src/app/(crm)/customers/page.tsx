@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useRef } from "react";
-import { Plus, Download, RefreshCw, Filter, Search, X } from "lucide-react";
+import { Plus, Download, X } from "lucide-react";
 import { useCustomers, useSavedFilters } from "../../../hooks/useCustomers";
 import { Customer, CustomerStatus, FilterCriteria, SavedFilter, SortField, SortOrder } from "../../../types/customer";
 import { FilterSidebar } from "../../../components/filters/FilterSidebar";
@@ -12,6 +12,7 @@ import { DeleteConfirmDialog } from "../../../components/customers/DeleteConfirm
 import { BulkActionBar } from "../../../components/customers/BulkActionBar";
 import { exportCustomersToCSV } from "../../../lib/exportCsv";
 import { useKeyboardShortcut } from "../../../hooks/useKeyboardShortcut";
+import { Button } from "../../../components/ui/button";
 
 const DEFAULT_CRITERIA: FilterCriteria = {
   search: "",
@@ -43,8 +44,6 @@ export default function CustomersPage() {
 
   const [deletingCustomer, setDeletingCustomer] = useState<Customer | null>(null);
   const [isBulkDeleteModalOpen, setIsBulkDeleteModalOpen] = useState(false);
-
-  const searchInputRef = useRef<HTMLInputElement>(null);
 
   useKeyboardShortcut("k", () => {
     setFilterSidebarOpen((prev) => !prev);
@@ -160,79 +159,24 @@ export default function CustomersPage() {
         </div>
 
         <div className="flex items-center gap-3">
-          <button
-            onClick={() => refetch()}
-            className="p-2.5 bg-white border border-[#EFE7DD] text-[#7A7A7A] hover:text-[#111111] rounded-[14px] transition-all"
-            title="Refresh List"
-          >
-            <RefreshCw className="w-4 h-4" />
-          </button>
-          <button
+          <Button
             onClick={handleExportAll}
-            className="flex items-center gap-2 px-4 py-2.5 bg-white border border-[#EFE7DD] text-[#111111] hover:bg-[#F8F2E8] rounded-[14px] text-sm font-semibold transition-all"
+            variant="outline"
+            className="flex items-center gap-2 h-11 px-4 bg-white border border-[#EFE7DD] text-[#111111] hover:bg-[#F8F2E8] rounded-lg text-sm font-semibold transition-all"
           >
             <Download className="w-4 h-4" /> Export CSV
-          </button>
-          <button
+          </Button>
+          <Button
             onClick={() => {
               setEditingCustomer(null);
               setFormModalMode("add");
               setFormModalOpen(true);
             }}
-            className="flex items-center gap-2 px-5 py-2.5 bg-[#111111] text-white hover:bg-neutral-800 rounded-[14px] text-sm font-semibold shadow-md transition-all"
+            className="flex items-center gap-2 px-5 h-11 bg-[#111111] text-white hover:bg-neutral-800 rounded-lg text-sm font-semibold shadow-md transition-all border-none"
           >
             <Plus className="w-4 h-4" /> Add Customer
-          </button>
+          </Button>
         </div>
-      </div>
-
-      {/* Top Search & Filter Trigger Bar */}
-      <div className="bg-white rounded-[24px] shadow-[0_10px_40px_rgba(0,0,0,0.06)] border border-[#EFE7DD] p-4 flex flex-col sm:flex-row items-center gap-3">
-        <div className="relative flex-1 w-full">
-          <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-[#7A7A7A]" />
-          <input
-            ref={searchInputRef}
-            type="text"
-            placeholder="Quick search by name, email, or company..."
-            value={criteria.search}
-            onChange={(e) => {
-              setCriteria({ ...criteria, search: e.target.value });
-              setPage(1);
-            }}
-            className="w-full pl-10 pr-16 py-2.5 bg-white border border-[#EFE7DD] rounded-[14px] text-sm text-[#111111] placeholder-[#9E9E9E] focus:outline-none focus:ring-2 focus:ring-[#F89B2D]"
-          />
-          <kbd className="absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none hidden sm:inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[10px] font-semibold text-[#7A7A7A] bg-[#F8F2E8] border border-[#EFE7DD]">
-            ⌘K
-          </kbd>
-        </div>
-
-        <button
-          onClick={() => setFilterSidebarOpen((prev) => !prev)}
-          className="w-full sm:w-auto flex items-center justify-center gap-2 px-5 py-2.5 rounded-[14px] bg-[#111111] text-white font-medium text-sm hover:bg-neutral-800 transition-all shadow-sm"
-        >
-          <Filter className="w-4 h-4 text-[#F89B2D]" />
-          Filters
-          <kbd className="hidden sm:inline-flex items-center gap-0.5 rounded px-1.5 py-0.5 text-[10px] font-semibold text-[#F89B2D] bg-[#222222] border border-neutral-700">
-            ⌘K
-          </kbd>
-          {activeFilterCount > 0 && (
-            <span className="w-5 h-5 rounded-full bg-[#F89B2D] text-white text-[11px] font-bold flex items-center justify-center ml-1">
-              {activeFilterCount}
-            </span>
-          )}
-        </button>
-
-        {activeFilterCount > 0 && (
-          <button
-            onClick={() => {
-              setCriteria(DEFAULT_CRITERIA);
-              setPage(1);
-            }}
-            className="flex items-center gap-1 text-xs text-[#EF4444] font-semibold hover:underline"
-          >
-            <X className="w-3.5 h-3.5" /> Reset Filters
-          </button>
-        )}
       </div>
 
       {/* Filter Sidebar Drawer */}
@@ -283,6 +227,17 @@ export default function CustomersPage() {
         onDelete={(c) => setDeletingCustomer(c)}
         onReorder={reorderCustomers}
         isLoading={isLoading}
+        search={criteria.search}
+        onSearchChange={(val) => {
+          setCriteria({ ...criteria, search: val });
+          setPage(1);
+        }}
+        onToggleFilters={() => setFilterSidebarOpen((prev) => !prev)}
+        activeFilterCount={activeFilterCount}
+        onResetFilters={() => {
+          setCriteria(DEFAULT_CRITERIA);
+          setPage(1);
+        }}
       />
 
       {/* Bulk Action Floating Bar */}

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { LayoutDashboard, Users } from "lucide-react";
+import { Logo } from "../../components/Logo";
 
 interface DashboardLayoutProps {
   children: React.ReactNode;
@@ -18,19 +19,14 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
     <div className="flex min-h-screen">
       <aside className="w-64 bg-white border-r border-[#EFE7DD] p-6 flex flex-col justify-between">
         <div>
-          <div className="flex items-center gap-3 mb-8">
-            <div className="w-9 h-9 rounded-xl bg-[#F89B2D] flex items-center justify-center font-bold text-white text-lg">
-              C
-            </div>
-            <span className="text-xl font-bold tracking-tight text-[#111111]">
-              Celora
-            </span>
+          <div className="mb-8">
+            <Logo />
           </div>
 
           <nav className="space-y-1">
             <Link
               href="/"
-              className={`flex items-center gap-3 px-3 py-2.5 rounded-[14px] text-sm font-medium transition-all ${
+              className={`flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-all ${
                 isDashboardActive
                   ? "text-[#111111] bg-[#F8F2E8] font-bold"
                   : "text-[#7A7A7A] hover:text-[#111111] hover:bg-[#F8F2E8]"
@@ -41,7 +37,7 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
             </Link>
             <Link
               href="/customers"
-              className={`flex items-center gap-3 px-3 py-2.5 rounded-[14px] text-sm font-medium transition-all ${
+              className={`flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-all ${
                 isCustomersActive
                   ? "text-[#111111] bg-[#F8F2E8] font-bold"
                   : "text-[#7A7A7A] hover:text-[#111111] hover:bg-[#F8F2E8]"

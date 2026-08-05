@@ -10,7 +10,7 @@ interface MetricsCardsProps {
 export function MetricsCards({ total, active, inactive, leads }: MetricsCardsProps) {
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-      <div className="p-5 bg-white rounded-[24px] shadow-[0_10px_40px_rgba(0,0,0,0.06)] border border-[#EFE7DD] flex flex-col justify-between">
+      <div className="p-5 bg-white rounded-xl shadow-[0_10px_40px_rgba(0,0,0,0.06)] border border-[#EFE7DD] flex flex-col justify-between">
         <div className="flex items-center justify-between">
           <span className="text-xs font-semibold text-[#7A7A7A] uppercase tracking-wider">
             Total Customers
@@ -27,7 +27,7 @@ export function MetricsCards({ total, active, inactive, leads }: MetricsCardsPro
         </div>
       </div>
 
-      <div className="p-5 bg-white rounded-[24px] shadow-[0_10px_40px_rgba(0,0,0,0.06)] border border-[#EFE7DD] flex flex-col justify-between">
+      <div className="p-5 bg-white rounded-xl shadow-[0_10px_40px_rgba(0,0,0,0.06)] border border-[#EFE7DD] flex flex-col justify-between">
         <div className="flex items-center justify-between">
           <span className="text-xs font-semibold text-[#7A7A7A] uppercase tracking-wider">
             Active Accounts
@@ -44,7 +44,7 @@ export function MetricsCards({ total, active, inactive, leads }: MetricsCardsPro
         </div>
       </div>
 
-      <div className="p-5 bg-white rounded-[24px] shadow-[0_10px_40px_rgba(0,0,0,0.06)] border border-[#EFE7DD] flex flex-col justify-between">
+      <div className="p-5 bg-white rounded-xl shadow-[0_10px_40px_rgba(0,0,0,0.06)] border border-[#EFE7DD] flex flex-col justify-between">
         <div className="flex items-center justify-between">
           <span className="text-xs font-semibold text-[#7A7A7A] uppercase tracking-wider">
             Active Leads
@@ -59,7 +59,7 @@ export function MetricsCards({ total, active, inactive, leads }: MetricsCardsPro
         </div>
       </div>
 
-      <div className="p-5 bg-white rounded-[24px] shadow-[0_10px_40px_rgba(0,0,0,0.06)] border border-[#EFE7DD] flex flex-col justify-between">
+      <div className="p-5 bg-white rounded-xl shadow-[0_10px_40px_rgba(0,0,0,0.06)] border border-[#EFE7DD] flex flex-col justify-between">
         <div className="flex items-center justify-between">
           <span className="text-xs font-semibold text-[#7A7A7A] uppercase tracking-wider">
             Inactive
