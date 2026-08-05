@@ -32,6 +32,7 @@ import {
   Search,
   Filter,
   X,
+  Plus,
 } from "lucide-react";
 import { Customer, SortField, SortOrder } from "../../types/customer";
 import {
@@ -77,6 +78,7 @@ interface CustomerTableProps {
   onToggleFilters: () => void;
   activeFilterCount: number;
   onResetFilters: () => void;
+  onAddCustomer: () => void;
 }
 
 interface SortableRowProps {
@@ -221,6 +223,7 @@ export function CustomerTable({
   onToggleFilters,
   activeFilterCount,
   onResetFilters,
+  onAddCustomer,
 }: CustomerTableProps) {
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 5 } }),
@@ -240,6 +243,7 @@ export function CustomerTable({
   };
 
   return (
+    <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
     <div className="bg-white rounded-xl shadow-[0_10px_40px_rgba(0,0,0,0.06)] border border-[#EFE7DD] overflow-hidden">
       {/* Top Search & Filter Trigger Bar (Moved inside Table Card) */}
       <div className="p-4 border-b border-[#EFE7DD] flex flex-col sm:flex-row items-center justify-between gap-3 bg-white">
@@ -266,18 +270,23 @@ export function CustomerTable({
 
           <Button
             onClick={onToggleFilters}
-            className="w-full sm:w-auto flex items-center justify-center gap-2 px-5 h-11 rounded-lg bg-[#111111] text-white font-medium text-sm hover:bg-neutral-800 transition-all shadow-sm border-none"
+            variant="outline"
+            size="icon"
+            className="relative text-[#7A7A7A] hover:text-[#111111] hover:bg-[#F8F2E8] border-[#EFE7DD] cursor-pointer"
           >
-            <Filter className="w-4 h-4 text-[#F89B2D]" />
-            Filters
-            <kbd className="hidden sm:inline-flex items-center gap-0.5 rounded px-1.5 py-0.5 text-[10px] font-semibold text-[#F89B2D] bg-[#222222] border border-neutral-700">
-              ⌘K
-            </kbd>
+            <Filter className="w-4 h-4" />
             {activeFilterCount > 0 && (
-              <span className="w-5 h-5 rounded-full bg-[#F89B2D] text-white text-[11px] font-bold flex items-center justify-center ml-1">
+              <span className="absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full bg-[#F89B2D] text-white text-[10px] font-bold flex items-center justify-center shadow-sm">
                 {activeFilterCount}
               </span>
             )}
+          </Button>
+
+          <Button
+            onClick={onAddCustomer}
+            className="flex items-center gap-2 px-5 h-11 bg-[#111111] text-white hover:bg-neutral-800 rounded-lg text-sm font-semibold shadow-md transition-all border-none cursor-pointer"
+          >
+            <Plus className="w-4 h-4" /> Add Customer
           </Button>
         </div>
       </div>
@@ -363,21 +372,19 @@ export function CustomerTable({
                 </TableCell>
               </TableRow>
             ) : (
-              <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
-                <SortableContext items={customers.map((c) => c.id)} strategy={verticalListSortingStrategy}>
-                  {customers.map((customer) => (
-                    <SortableRow
-                      key={customer.id}
-                      customer={customer}
-                      isSelected={selectedIds.includes(customer.id)}
-                      onToggleSelect={onToggleSelect}
-                      onViewDetails={onViewDetails}
-                      onEdit={onEdit}
-                      onDelete={onDelete}
-                    />
-                  ))}
-                </SortableContext>
-              </DndContext>
+              <SortableContext items={customers.map((c) => c.id)} strategy={verticalListSortingStrategy}>
+                {customers.map((customer) => (
+                  <SortableRow
+                    key={customer.id}
+                    customer={customer}
+                    isSelected={selectedIds.includes(customer.id)}
+                    onToggleSelect={onToggleSelect}
+                    onViewDetails={onViewDetails}
+                    onEdit={onEdit}
+                    onDelete={onDelete}
+                  />
+                ))}
+              </SortableContext>
             )}
           </TableBody>
         </Table>
@@ -422,5 +429,6 @@ export function CustomerTable({
         </div>
       </div>
     </div>
+    </DndContext>
   );
 }

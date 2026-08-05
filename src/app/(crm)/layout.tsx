@@ -18,7 +18,7 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
   return (
     <div className="flex h-screen overflow-hidden">
       {/* Fixed Sidebar */}
-      <aside className="w-64 h-full bg-white border-r border-[#EFE7DD] p-6 flex flex-col justify-between flex-shrink-0">
+      <aside className="w-64 h-full bg-[#F8F2E8] border-r border-[#EFE7DD] p-6 flex flex-col justify-between flex-shrink-0">
         <div>
           <div className="mb-8">
             <Logo />
@@ -29,8 +29,8 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
               href="/"
               className={`flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-all ${
                 isDashboardActive
-                  ? "text-[#111111] bg-[#F8F2E8] font-bold"
-                  : "text-[#7A7A7A] hover:text-[#111111] hover:bg-[#F8F2E8]"
+                  ? "text-[#111111] bg-white font-bold"
+                  : "text-[#7A7A7A] hover:text-[#111111] hover:bg-white/60"
               }`}
             >
               <LayoutDashboard className={`w-5 h-5 ${isDashboardActive ? "text-[#F89B2D]" : ""}`} />
@@ -40,8 +40,8 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
               href="/customers"
               className={`flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-all ${
                 isCustomersActive
-                  ? "text-[#111111] bg-[#F8F2E8] font-bold"
-                  : "text-[#7A7A7A] hover:text-[#111111] hover:bg-[#F8F2E8]"
+                  ? "text-[#111111] bg-white font-bold"
+                  : "text-[#7A7A7A] hover:text-[#111111] hover:bg-white/60"
               }`}
             >
               <Users className={`w-5 h-5 ${isCustomersActive ? "text-[#F89B2D]" : ""}`} />
@@ -64,7 +64,7 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
       </aside>
 
       {/* Main Container */}
-      <div className="flex-1 flex flex-col h-full overflow-hidden bg-[#F8F2E8]">
+      <div className="flex-1 flex flex-col h-full overflow-hidden bg-white">
         {/* Fixed Header */}
         <header className="h-16 bg-white border-b border-[#EFE7DD] px-8 flex items-center justify-between flex-shrink-0">
           <h2 className="text-lg font-semibold text-[#111111]">

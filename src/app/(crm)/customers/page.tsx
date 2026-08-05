@@ -154,7 +154,7 @@ export default function CustomersPage() {
             Customer Directory
           </h1>
           <p className="text-sm text-[#7A7A7A] mt-1">
-            Manage, filter, and organize your client base.
+            Manage, filter, and organize your client base. (Use Ctrl+K to filter)
           </p>
         </div>
 
@@ -162,19 +162,9 @@ export default function CustomersPage() {
           <Button
             onClick={handleExportAll}
             variant="outline"
-            className="flex items-center gap-2 h-11 px-4 bg-white border border-[#EFE7DD] text-[#111111] hover:bg-[#F8F2E8] rounded-lg text-sm font-semibold transition-all"
+            className="flex items-center gap-2 h-11 px-4 bg-white border border-[#EFE7DD] text-[#111111] hover:bg-[#F8F2E8] rounded-lg text-sm font-semibold transition-all cursor-pointer"
           >
             <Download className="w-4 h-4" /> Export CSV
-          </Button>
-          <Button
-            onClick={() => {
-              setEditingCustomer(null);
-              setFormModalMode("add");
-              setFormModalOpen(true);
-            }}
-            className="flex items-center gap-2 px-5 h-11 bg-[#111111] text-white hover:bg-neutral-800 rounded-lg text-sm font-semibold shadow-md transition-all border-none"
-          >
-            <Plus className="w-4 h-4" /> Add Customer
           </Button>
         </div>
       </div>
@@ -238,6 +228,11 @@ export default function CustomersPage() {
         onResetFilters={() => {
           setCriteria(DEFAULT_CRITERIA);
           setPage(1);
+        }}
+        onAddCustomer={() => {
+          setEditingCustomer(null);
+          setFormModalMode("add");
+          setFormModalOpen(true);
         }}
       />
 

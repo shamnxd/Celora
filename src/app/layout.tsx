@@ -18,7 +18,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" className={cn("h-full antialiased", "font-sans", geist.variable)}>
-      <body className="min-h-full flex flex-col bg-[#F8F2E8] text-[#111111] font-sans">
+      <body className="min-h-full flex flex-col bg-white text-[#111111] font-sans">
         <Providers>{children}</Providers>
       </body>
     </html>
