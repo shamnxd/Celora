@@ -143,7 +143,7 @@ export function FilterSidebar({
             </button>
             <button
               onClick={onClose}
-              className="w-8 h-8 rounded-full bg-white dark:bg-[#121212] border border-[#EFE7DD] dark:border-[#2A2A2A] flex items-center justify-center text-[#7A7A7A] dark:text-neutral-400 hover:text-[#111111] dark:hover:text-[#F5F5F5] transition-colors cursor-pointer"
+              className="w-8 h-8 rounded-full bg-white dark:bg-neutral-800 border border-[#EFE7DD] dark:border-[#2A2A2A] flex items-center justify-center text-[#7A7A7A] dark:text-[#F5F5F5] hover:text-[#111111] dark:hover:bg-neutral-700 transition-colors cursor-pointer"
             >
               <X className="w-4 h-4" />
             </button>

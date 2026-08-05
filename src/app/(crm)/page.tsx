@@ -49,7 +49,7 @@ export default function OverviewDashboardPage() {
         <h1 className="text-2xl font-bold tracking-tight text-[#111111] dark:text-[#F5F5F5]">
           Dashboard Overview
         </h1>
-        <p className="text-xs text-[#7A7A7A] dark:text-neutral-400 mt-0.5">
+        <p className="text-xs text-[#7A7A7A] dark:text-neutral-300 mt-0.5">
           Real-time CRM key metrics and customer performance tracking.
         </p>
       </div>
