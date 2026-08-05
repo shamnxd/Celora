@@ -149,20 +149,30 @@ export default function CustomersPage() {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-extrabold tracking-tight text-[#111111] dark:text-[#F5F5F5]">
+          <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-[#111111] dark:text-[#F5F5F5]">
             Customer Directory
           </h1>
-          <p className="text-sm text-[#7A7A7A] dark:text-neutral-400 mt-1">
+          <p className="text-xs sm:text-sm text-[#7A7A7A] dark:text-neutral-400 mt-1">
             Manage, filter, and organize your client base. (Use Ctrl+K to filter)
           </p>
         </div>
 
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2.5 w-full sm:w-auto justify-between sm:justify-start">
           <button
             onClick={handleExportAll}
-            className="flex items-center gap-2 h-11 px-4 bg-white dark:bg-[#1E1E1E] border border-[#EFE7DD] dark:border-[#2A2A2A] text-[#111111] dark:text-[#F5F5F5] hover:bg-[#F8F2E8] dark:hover:bg-neutral-800 rounded-lg text-sm font-semibold transition-all cursor-pointer"
+            className="flex items-center justify-center gap-1.5 h-9 sm:h-11 px-3 sm:px-4 bg-white dark:bg-[#1E1E1E] border border-[#EFE7DD] dark:border-[#2A2A2A] text-[#111111] dark:text-[#F5F5F5] hover:bg-[#F8F2E8] dark:hover:bg-neutral-800 rounded-lg text-xs sm:text-sm font-semibold transition-all cursor-pointer flex-1 sm:flex-none"
           >
-            <Download className="w-4 h-4" /> Export Excel
+            <Download className="w-3.5 h-3.5 sm:w-4 sm:h-4" /> Export Excel
+          </button>
+          <button
+            onClick={() => {
+              setFormModalMode("add");
+              setEditingCustomer(null);
+              setFormModalOpen(true);
+            }}
+            className="flex md:hidden items-center justify-center gap-1.5 px-3 h-9 bg-[#111111] dark:bg-[#F5F5F5] text-white dark:text-[#111111] hover:bg-neutral-800 dark:hover:bg-neutral-200 rounded-lg text-xs font-semibold transition-all border-none flex-1"
+          >
+            <Plus className="w-3.5 h-3.5" /> Add Customer
           </button>
         </div>
       </div>

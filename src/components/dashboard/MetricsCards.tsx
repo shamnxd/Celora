@@ -10,7 +10,7 @@ interface MetricsCardsProps {
 
 export function MetricsCards({ total, active, inactive, leads, connectedThisWeek = 6 }: MetricsCardsProps) {
   return (
-    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5 sm:gap-4">
       {/* 1. Total Customers */}
       <div className="p-4 bg-white dark:bg-[#1E1E1E] rounded-xl shadow-[0_4px_20px_rgba(0,0,0,0.03)] border border-[#EFE7DD] dark:border-[#2A2A2A] flex flex-col justify-between">
         <div className="flex items-center justify-between gap-2">

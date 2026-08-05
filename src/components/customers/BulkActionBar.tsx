@@ -20,7 +20,7 @@ export function BulkActionBar({
   if (selectedCount === 0) return null;
 
   return (
-    <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-40 bg-white dark:bg-[#1E1E1E] text-[#111111] dark:text-[#F5F5F5] border border-[#EFE7DD] dark:border-[#2A2A2A] px-6 py-3.5 rounded-[999px] shadow-xl flex items-center gap-5 animate-in slide-in-from-bottom-5 duration-200">
+    <div className="fixed bottom-4 sm:bottom-6 left-1/2 -translate-x-1/2 z-40 w-[calc(100%-2rem)] max-w-2xl bg-white dark:bg-[#1E1E1E] text-[#111111] dark:text-[#F5F5F5] border border-[#EFE7DD] dark:border-[#2A2A2A] px-3.5 sm:px-6 py-2.5 sm:py-3.5 rounded-2xl sm:rounded-[999px] shadow-2xl flex flex-wrap items-center justify-between gap-2.5 sm:gap-4 animate-in slide-in-from-bottom-5 duration-200">
       <div className="flex items-center gap-2 text-xs font-bold text-[#111111] dark:text-[#F5F5F5]">
         <span className="w-5 h-5 rounded-full bg-[#F89B2D] text-white flex items-center justify-center text-[10px] font-bold">
           {selectedCount}

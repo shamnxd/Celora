@@ -107,17 +107,17 @@ export function CustomerModal({
 
   return (
     <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="max-w-lg w-full bg-white dark:bg-[#1E1E1E] text-[#111111] dark:text-[#F5F5F5] rounded-xl shadow-2xl border border-[#EFE7DD] dark:border-[#2A2A2A] flex flex-col max-h-[85vh] overflow-hidden p-0 gap-0">
+      <DialogContent className="max-w-lg w-[calc(100%-2rem)] bg-white dark:bg-[#1E1E1E] text-[#111111] dark:text-[#F5F5F5] rounded-xl shadow-2xl border border-[#EFE7DD] dark:border-[#2A2A2A] flex flex-col max-h-[90vh] overflow-hidden p-0 gap-0">
         {/* Header */}
-        <DialogHeader className="p-6 pb-4 border-b border-[#EFE7DD] dark:border-[#2A2A2A] bg-white dark:bg-[#1E1E1E] flex flex-row items-center justify-between">
-          <DialogTitle className="text-xl font-bold text-[#111111] dark:text-[#F5F5F5]">
+        <DialogHeader className="p-4 sm:p-6 pb-3 sm:pb-4 border-b border-[#EFE7DD] dark:border-[#2A2A2A] bg-white dark:bg-[#1E1E1E] flex flex-row items-center justify-between">
+          <DialogTitle className="text-lg sm:text-xl font-bold text-[#111111] dark:text-[#F5F5F5]">
             {isEditMode ? "Edit Customer" : "Add New Customer"}
           </DialogTitle>
         </DialogHeader>
 
         {/* Form Body */}
         <form onSubmit={handleSubmit(handleFormSubmit)} className="flex flex-col flex-1 overflow-hidden">
-          <div className="p-6 overflow-y-auto space-y-4 flex-1 pr-5">
+          <div className="p-4 sm:p-6 overflow-y-auto space-y-4 flex-1">
             <div className="space-y-1.5">
               <Label className="text-xs font-bold text-[#7A7A7A] dark:text-neutral-400 uppercase tracking-wider block">
                 Full Name *

@@ -206,6 +206,105 @@ function SortableRow({
   );
 }
 
+function CustomerCardItem({
+  customer,
+  isSelected,
+  onToggleSelect,
+  onViewDetails,
+  onEdit,
+  onDelete,
+}: SortableRowProps) {
+  return (
+    <div
+      className={`p-3.5 rounded-xl border border-[#EFE7DD] dark:border-[#2A2A2A] bg-white dark:bg-[#121212] space-y-2.5 transition-all ${
+        isSelected ? "bg-[#FFF5EB]/60 dark:bg-neutral-800/90 border-[#F89B2D]" : ""
+      }`}
+    >
+      {/* Top Bar: Checkbox + Name & Company + Actions */}
+      <div className="flex items-start justify-between gap-2.5">
+        <div className="flex items-center gap-2.5">
+          <Checkbox
+            checked={isSelected}
+            onCheckedChange={() => onToggleSelect(customer.id)}
+          />
+          <img
+            src={customer.avatar}
+            alt={customer.name}
+            className="w-8 h-8 rounded-full object-cover border border-[#EFE7DD] dark:border-[#2A2A2A] flex-shrink-0"
+          />
+          <div>
+            <h4
+              onClick={() => onViewDetails(customer)}
+              className="text-xs font-bold text-[#111111] dark:text-[#F5F5F5] hover:text-[#F89B2D] cursor-pointer transition-colors"
+            >
+              {customer.name}
+            </h4>
+            <p className="text-[11px] text-[#7A7A7A] dark:text-neutral-400">{customer.company}</p>
+          </div>
+        </div>
+
+        <DropdownMenu>
+          <DropdownMenuTrigger className="p-1 rounded-lg hover:bg-[#F8F2E8] dark:hover:bg-neutral-800 text-[#7A7A7A] dark:text-neutral-400 hover:text-[#111111] dark:hover:text-[#F5F5F5] transition-colors outline-none cursor-pointer">
+            <MoreHorizontal className="w-3.5 h-3.5" />
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end" className="bg-white dark:bg-[#1E1E1E] border border-[#EFE7DD] dark:border-[#2A2A2A] text-[#111111] dark:text-[#F5F5F5] rounded-xl shadow-xs p-1 min-w-36 z-50">
+            <DropdownMenuItem
+              onClick={() => onViewDetails(customer)}
+              className="text-xs font-medium gap-2 hover:bg-[#F8F2E8] dark:hover:bg-neutral-800 cursor-pointer"
+            >
+              <Eye className="w-3.5 h-3.5" /> View Details
+            </DropdownMenuItem>
+            <DropdownMenuItem
+              onClick={() => onEdit(customer)}
+              className="text-xs font-medium gap-2 hover:bg-[#F8F2E8] dark:hover:bg-neutral-800 cursor-pointer"
+            >
+              <Pencil className="w-3.5 h-3.5" /> Edit Record
+            </DropdownMenuItem>
+            <DropdownMenuItem
+              onClick={() => onDelete(customer)}
+              className="text-xs font-medium gap-2 text-[#EF4444] hover:bg-red-50 dark:hover:bg-red-950/40 cursor-pointer"
+            >
+              <Trash2 className="w-3.5 h-3.5 text-[#EF4444]" /> Delete
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
+      </div>
+
+      {/* Details Row: Email, Phone, Status, Date */}
+      <div className="pt-2 border-t border-[#EFE7DD]/60 dark:border-[#2A2A2A]/60 grid grid-cols-2 gap-2 text-[11px]">
+        <div>
+          <span className="text-[9px] text-[#7A7A7A] dark:text-neutral-500 uppercase font-bold block">Email</span>
+          <span className="text-[#111111] dark:text-[#F5F5F5] truncate block font-medium">{customer.email}</span>
+        </div>
+        <div>
+          <span className="text-[9px] text-[#7A7A7A] dark:text-neutral-500 uppercase font-bold block">Phone</span>
+          <span className="text-[#111111] dark:text-[#F5F5F5] truncate block font-medium">{customer.phone}</span>
+        </div>
+        <div className="mt-0.5">
+          <span className="text-[9px] text-[#7A7A7A] dark:text-neutral-500 uppercase font-bold block">Status</span>
+          <span
+            className={`inline-block px-2 py-0.5 rounded-full text-[10px] font-bold capitalize mt-0.5 ${
+              customer.status === "active"
+                ? "bg-[#EBF7EE] dark:bg-emerald-950/60 text-[#3DBB63]"
+                : customer.status === "lead"
+                ? "bg-[#FFF5EB] dark:bg-orange-950/60 text-[#F89B2D]"
+                : customer.status === "prospect"
+                ? "bg-[#FFF5EB] dark:bg-orange-950/60 text-[#F89B2D]"
+                : "bg-neutral-100 dark:bg-neutral-800 text-[#9E9E9E] dark:text-neutral-400"
+            }`}
+          >
+            {customer.status}
+          </span>
+        </div>
+        <div className="mt-0.5">
+          <span className="text-[9px] text-[#7A7A7A] dark:text-neutral-500 uppercase font-bold block">Last Contact</span>
+          <span className="text-[#7A7A7A] dark:text-neutral-400 font-medium block mt-0.5">{customer.lastContact}</span>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export function CustomerTable({
   customers,
   totalCount,
@@ -269,10 +368,189 @@ export function CustomerTable({
   return (
     <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
     <div className="bg-white dark:bg-[#1E1E1E] rounded-xl shadow-[0_10px_40px_rgba(0,0,0,0.06)] border border-[#EFE7DD] dark:border-[#2A2A2A] overflow-hidden">
-      {/* Top Search & Filter Trigger Bar (Moved inside Table Card) */}
-      <div className="p-4 border-b border-[#EFE7DD] dark:border-[#2A2A2A] flex flex-col sm:flex-row items-center justify-between gap-3 bg-white dark:bg-[#1E1E1E]">
-        <div className="flex items-center gap-2.5 w-full sm:w-auto flex-wrap sm:flex-nowrap">
-          <div className="relative w-full sm:w-64">
+      {/* Mobile-Only Top Search & Filter Bar (< md) */}
+      <div className="md:hidden p-4 border-b border-[#EFE7DD] dark:border-[#2A2A2A] space-y-3 bg-white dark:bg-[#1E1E1E]">
+        {/* Row 1: Search input (Left) + Filter icon button (Right) */}
+        <div className="flex items-center gap-2 w-full">
+          <div className="relative flex-1">
+            <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-[#7A7A7A] dark:text-neutral-400 z-10" />
+            <Input
+              type="text"
+              placeholder="Search..."
+              value={search}
+              onChange={(e) => onSearchChange(e.target.value)}
+              className="w-full pl-9 pr-3.5 h-9 bg-white dark:bg-[#121212] border border-[#EFE7DD] dark:border-[#2A2A2A] rounded-lg text-[11px] text-[#111111] dark:text-[#F5F5F5] placeholder-[#9E9E9E]"
+            />
+          </div>
+          
+          <button
+            onClick={onToggleFilters}
+            className="relative flex items-center justify-center h-9 w-9 rounded-lg bg-white dark:bg-[#121212] border border-[#EFE7DD] dark:border-[#2A2A2A] text-[#111111] dark:text-[#F5F5F5] hover:bg-[#F8F2E8] dark:hover:bg-neutral-800 transition-all cursor-pointer flex-shrink-0"
+            title="All Advanced Filters"
+          >
+            <Filter className="w-3.5 h-3.5" />
+            {activeFilterCount > 0 && (
+              <span className="absolute -top-1 -right-1 w-4.5 h-4.5 rounded-full bg-[#F89B2D] text-white text-[9px] font-bold flex items-center justify-center shadow-sm">
+                {activeFilterCount}
+              </span>
+            )}
+          </button>
+
+          {activeFilterCount > 0 && (
+            <button
+              onClick={onResetFilters}
+              className="flex items-center justify-center h-9 w-9 rounded-lg bg-white dark:bg-[#121212] border border-red-200 text-[#EF4444] hover:bg-red-50 dark:hover:bg-red-950/20 transition-all cursor-pointer flex-shrink-0"
+              title="Reset Filters"
+            >
+              <X className="w-3.5 h-3.5" />
+            </button>
+          )}
+        </div>
+
+        {/* Row 2: Status & Company Pills */}
+        <div className="flex items-center gap-2">
+          {/* Status Quick Filter Pill */}
+          <DropdownMenu>
+            <DropdownMenuTrigger className="flex items-center gap-1.5 px-2.5 h-9 rounded-lg bg-white dark:bg-[#121212] border border-[#EFE7DD] dark:border-[#2A2A2A] text-[11px] font-semibold text-[#111111] dark:text-[#F5F5F5] hover:bg-[#F8F2E8] dark:hover:bg-neutral-800 transition-all cursor-pointer outline-none">
+              <span>
+                Status:{" "}
+                <span className="text-[#F89B2D] capitalize">
+                  {criteria.statuses.length === 1
+                    ? criteria.statuses[0]
+                    : criteria.statuses.length > 1
+                    ? `${criteria.statuses.length} selected`
+                    : "All"}
+                </span>
+              </span>
+              <ChevronDown className="w-3 h-3 text-[#7A7A7A] dark:text-neutral-400" />
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="start" className="bg-white dark:bg-[#1E1E1E] text-[#111111] dark:text-[#F5F5F5] border border-[#EFE7DD] dark:border-[#2A2A2A] shadow-xs min-w-44 rounded-xl p-1.5 outline-none z-50">
+              <DropdownMenuItem
+                onClick={() => onCriteriaChange({ ...criteria, statuses: [] })}
+                className={`flex items-center justify-between px-3 py-2.5 rounded-lg text-xs font-semibold cursor-pointer transition-colors my-0.5 ${
+                  criteria.statuses.length === 0
+                    ? "bg-[#F89B2D]/10 text-[#F89B2D]"
+                    : "hover:bg-[#F8F2E8] dark:hover:bg-neutral-800"
+                }`}
+              >
+                <span>All Statuses</span>
+                {criteria.statuses.length === 0 && <Check className="w-3.5 h-3.5 text-[#F89B2D]" />}
+              </DropdownMenuItem>
+              <DropdownMenuItem
+                onClick={() => onCriteriaChange({ ...criteria, statuses: ["active"] })}
+                className={`flex items-center justify-between px-3 py-2.5 rounded-lg text-xs font-semibold cursor-pointer transition-colors my-0.5 text-[#3DBB63] ${
+                  criteria.statuses.includes("active")
+                    ? "bg-[#EBF7EE] dark:bg-emerald-950/40"
+                    : "hover:bg-[#F8F2E8] dark:hover:bg-neutral-800"
+                }`}
+              >
+                <span>Active</span>
+                {criteria.statuses.includes("active") && <Check className="w-3.5 h-3.5 text-[#3DBB63]" />}
+              </DropdownMenuItem>
+              <DropdownMenuItem
+                onClick={() => onCriteriaChange({ ...criteria, statuses: ["lead"] })}
+                className={`flex items-center justify-between px-3 py-2.5 rounded-lg text-xs font-semibold cursor-pointer transition-colors my-0.5 text-[#F89B2D] ${
+                  criteria.statuses.includes("lead")
+                    ? "bg-[#FFF5EB] dark:bg-orange-950/40"
+                    : "hover:bg-[#F8F2E8] dark:hover:bg-neutral-800"
+                }`}
+              >
+                <span>Lead</span>
+                {criteria.statuses.includes("lead") && <Check className="w-3.5 h-3.5 text-[#F89B2D]" />}
+              </DropdownMenuItem>
+              <DropdownMenuItem
+                onClick={() => onCriteriaChange({ ...criteria, statuses: ["prospect"] })}
+                className={`flex items-center justify-between px-3 py-2.5 rounded-lg text-xs font-semibold cursor-pointer transition-colors my-0.5 text-[#F89B2D] ${
+                  criteria.statuses.includes("prospect")
+                    ? "bg-[#FFF5EB] dark:bg-orange-950/40"
+                    : "hover:bg-[#F8F2E8] dark:hover:bg-neutral-800"
+                }`}
+              >
+                <span>Prospect</span>
+                {criteria.statuses.includes("prospect") && <Check className="w-3.5 h-3.5 text-[#F89B2D]" />}
+              </DropdownMenuItem>
+              <DropdownMenuItem
+                onClick={() => onCriteriaChange({ ...criteria, statuses: ["inactive"] })}
+                className={`flex items-center justify-between px-3 py-2.5 rounded-lg text-xs font-semibold cursor-pointer transition-colors my-0.5 text-[#9E9E9E] ${
+                  criteria.statuses.includes("inactive")
+                    ? "bg-neutral-100 dark:bg-neutral-800"
+                    : "hover:bg-[#F8F2E8] dark:hover:bg-neutral-800"
+                }`}
+              >
+                <span>Inactive</span>
+                {criteria.statuses.includes("inactive") && <Check className="w-3.5 h-3.5 text-[#9E9E9E]" />}
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+
+          {/* Company Quick Filter Pill with Search */}
+          <Popover open={companyQuickOpen} onOpenChange={setCompanyQuickOpen}>
+            <PopoverTrigger className="flex items-center gap-1.5 px-2.5 h-9 rounded-lg bg-white dark:bg-[#121212] border border-[#EFE7DD] dark:border-[#2A2A2A] text-[11px] font-semibold text-[#111111] dark:text-[#F5F5F5] hover:bg-[#F8F2E8] dark:hover:bg-neutral-800 transition-all cursor-pointer outline-none">
+              <span>
+                Company:{" "}
+                <span className="text-[#F89B2D]">
+                  {criteria.companies.length === 1
+                    ? criteria.companies[0]
+                    : criteria.companies.length > 1
+                    ? `${criteria.companies.length} selected`
+                    : "All"}
+                </span>
+              </span>
+              <ChevronDown className="w-3 h-3 text-[#7A7A7A] dark:text-neutral-400" />
+            </PopoverTrigger>
+            <PopoverContent align="start" className="w-56 p-2 bg-white dark:bg-[#1E1E1E] text-[#111111] dark:text-[#F5F5F5] border border-[#EFE7DD] dark:border-[#2A2A2A] shadow-xs rounded-xl outline-none flex flex-col gap-1.5 z-50">
+              <input
+                type="text"
+                placeholder="Search company..."
+                value={companyQuickSearch}
+                onChange={(e) => setCompanyQuickSearch(e.target.value)}
+                className="w-full px-2.5 py-1.5 bg-white dark:bg-[#121212] border border-[#EFE7DD] dark:border-[#2A2A2A] rounded-md text-xs text-[#111111] dark:text-[#F5F5F5] placeholder-[#9E9E9E] focus:outline-none focus:ring-1 focus:ring-[#F89B2D] flex-shrink-0"
+              />
+              <div className="overflow-y-auto max-h-48 space-y-0.5">
+                <div
+                  onClick={() => {
+                    onCriteriaChange({ ...criteria, companies: [] });
+                    setCompanyQuickOpen(false);
+                  }}
+                  className={`flex items-center justify-between px-3 py-2.5 rounded-lg text-xs font-semibold cursor-pointer transition-colors ${
+                    criteria.companies.length === 0
+                      ? "bg-[#F89B2D]/10 text-[#F89B2D]"
+                      : "hover:bg-[#F8F2E8] dark:hover:bg-neutral-800"
+                  }`}
+                >
+                  <span>All Companies</span>
+                  {criteria.companies.length === 0 && <Check className="w-3.5 h-3.5 text-[#F89B2D]" />}
+                </div>
+                {filteredQuickCompanies.map((comp) => {
+                  const isSelected = criteria.companies.includes(comp);
+                  return (
+                    <div
+                      key={comp}
+                      onClick={() => {
+                        onCriteriaChange({ ...criteria, companies: [comp] });
+                        setCompanyQuickOpen(false);
+                      }}
+                      className={`flex items-center justify-between px-3 py-2.5 rounded-lg text-xs cursor-pointer transition-colors ${
+                        isSelected
+                          ? "bg-[#F89B2D]/10 text-[#F89B2D] font-bold"
+                          : "hover:bg-[#F8F2E8] dark:hover:bg-neutral-800"
+                      }`}
+                    >
+                      <span>{comp}</span>
+                      {isSelected && <Check className="w-3.5 h-3.5 text-[#F89B2D]" />}
+                    </div>
+                  );
+                })}
+              </div>
+            </PopoverContent>
+          </Popover>
+        </div>
+      </div>
+
+      {/* Desktop-Only Search & Filter Trigger Bar (>= md) */}
+      <div className="hidden md:flex p-4 border-b border-[#EFE7DD] dark:border-[#2A2A2A] items-center justify-between gap-3 bg-white dark:bg-[#1E1E1E]">
+        <div className="flex items-center gap-2.5 w-auto">
+          <div className="relative w-64">
             <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-[#7A7A7A] dark:text-neutral-400 z-10" />
             <Input
               type="text"
@@ -423,7 +701,7 @@ export function CustomerTable({
           </div>
         </div>
 
-        <div className="flex items-center gap-3 w-full sm:w-auto justify-end">
+        <div className="flex items-center gap-3 w-auto justify-end">
           {activeFilterCount > 0 && (
             <button
               onClick={onResetFilters}
@@ -455,7 +733,41 @@ export function CustomerTable({
         </div>
       </div>
 
-      <div className="overflow-x-auto">
+      {/* Mobile Cards View (< md) */}
+      <div className="block md:hidden p-4 space-y-3">
+        {isLoading ? (
+          Array.from({ length: 3 }).map((_, idx) => (
+            <div key={idx} className="p-4 rounded-xl border border-[#EFE7DD] dark:border-[#2A2A2A] bg-white dark:bg-[#121212] space-y-3">
+              <div className="flex items-center gap-3">
+                <Skeleton className="w-10 h-10 rounded-full bg-[#F8F2E8] dark:bg-neutral-800" />
+                <div className="space-y-1.5 flex-1">
+                  <Skeleton className="h-4 w-32 bg-[#F8F2E8] dark:bg-neutral-800" />
+                  <Skeleton className="h-3 w-24 bg-[#F8F2E8] dark:bg-neutral-800" />
+                </div>
+              </div>
+            </div>
+          ))
+        ) : customers.length === 0 ? (
+          <div className="p-8 text-center text-xs text-[#7A7A7A] dark:text-neutral-400">
+            No customers found matching criteria.
+          </div>
+        ) : (
+          orderedCustomers.map((customer) => (
+            <CustomerCardItem
+              key={customer.id}
+              customer={customer}
+              isSelected={selectedIds.includes(customer.id)}
+              onToggleSelect={onToggleSelect}
+              onViewDetails={onViewDetails}
+              onEdit={onEdit}
+              onDelete={onDelete}
+            />
+          ))
+        )}
+      </div>
+
+      {/* Desktop Data Table View (>= md) */}
+      <div className="hidden md:block overflow-x-auto">
         <Table className="w-full text-left border-collapse">
           <TableHeader className="bg-[#F8F2E8]/60 dark:bg-neutral-800/60 border-b border-[#EFE7DD] dark:border-[#2A2A2A]">
             <TableRow className="hover:bg-transparent">
