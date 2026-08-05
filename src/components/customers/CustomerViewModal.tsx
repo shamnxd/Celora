@@ -1,8 +1,15 @@
 "use client";
 
 import { useState } from "react";
-import { X, Mail, Phone, Building2, Calendar, Pencil, Plus, Clock } from "lucide-react";
+import { Mail, Phone, Building2, Calendar, Pencil, Plus, Clock } from "lucide-react";
 import { Customer } from "../../types/customer";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from "../ui/dialog";
+import { Button } from "../ui/button";
 
 interface CustomerViewModalProps {
   customer: Customer | null;
@@ -22,7 +29,7 @@ export function CustomerViewModal({
   const [noteInput, setNoteInput] = useState("");
   const [isSubmittingNote, setIsSubmittingNote] = useState(false);
 
-  if (!isOpen || !customer) return null;
+  if (!customer) return null;
 
   const handleNoteSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -37,28 +44,22 @@ export function CustomerViewModal({
   };
 
   return (
-    <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-      <div className="bg-white rounded-[24px] max-w-lg w-full shadow-2xl border border-[#EFE7DD] flex flex-col max-h-[85vh] overflow-hidden animate-in fade-in duration-200">
-        {/* Fixed Header */}
-        <div className="p-6 pb-4 border-b border-[#EFE7DD] flex items-center justify-between flex-shrink-0 bg-white">
+    <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
+      <DialogContent className="max-w-lg w-full bg-white rounded-xl shadow-2xl border border-[#EFE7DD] flex flex-col max-h-[85vh] overflow-hidden p-0 gap-0">
+        {/* Header */}
+        <DialogHeader className="p-6 pb-4 border-b border-[#EFE7DD] bg-white flex flex-row items-center justify-between">
           <div className="flex items-center gap-3">
-            <h3 className="text-xl font-bold text-[#111111]">Customer Details</h3>
+            <DialogTitle className="text-xl font-bold text-[#111111]">Customer Details</DialogTitle>
             <button
               onClick={() => onEdit(customer)}
-              className="flex items-center gap-1.5 px-3 py-1 bg-[#FFF5EB] hover:bg-[#F89B2D] hover:text-white text-[#F89B2D] text-xs font-bold rounded-full border border-[#F89B2D]/20 transition-all"
+              className="flex items-center gap-1.5 px-3 py-1 bg-[#FFF5EB] hover:bg-[#F89B2D] hover:text-white text-[#F89B2D] text-xs font-bold rounded-lg border border-[#F89B2D]/20 transition-all"
             >
               <Pencil className="w-3.5 h-3.5" /> Edit
             </button>
           </div>
-          <button
-            onClick={onClose}
-            className="w-8 h-8 rounded-full bg-[#F8F2E8] flex items-center justify-center text-[#7A7A7A] hover:text-[#111111] transition-colors"
-          >
-            <X className="w-4 h-4" />
-          </button>
-        </div>
+        </DialogHeader>
 
-        {/* Scrollable Body (Scrollbar strictly inside container) */}
+        {/* Scrollable Body */}
         <div className="p-6 overflow-y-auto space-y-6 flex-1 pr-5">
           {/* Profile Card */}
           <div className="flex items-center gap-4">
@@ -84,7 +85,7 @@ export function CustomerViewModal({
           </div>
 
           {/* Details Box */}
-          <div className="p-4 bg-[#F8F2E8] rounded-[20px] space-y-3 text-sm text-[#111111]">
+          <div className="p-4 bg-[#F8F2E8] rounded-lg space-y-3 text-sm text-[#111111]">
             <div className="flex items-center">
               <Mail className="w-4 h-4 text-[#7A7A7A] mr-3 flex-shrink-0" />
               <span className="font-medium truncate">{customer.email}</span>
@@ -118,15 +119,15 @@ export function CustomerViewModal({
                 placeholder="Add interaction note..."
                 value={noteInput}
                 onChange={(e) => setNoteInput(e.target.value)}
-                className="w-full px-3 py-2 bg-white border border-[#EFE7DD] rounded-[14px] text-xs text-[#111111] focus:outline-none focus:ring-2 focus:ring-[#F89B2D]"
+                className="w-full px-3 py-2 bg-white border border-[#EFE7DD] rounded-lg text-xs text-[#111111] focus:outline-none focus:ring-2 focus:ring-[#F89B2D]"
               />
-              <button
+              <Button
                 type="submit"
                 disabled={isSubmittingNote || !noteInput.trim()}
-                className="flex items-center gap-1 px-3.5 py-1.5 bg-[#F89B2D] text-white rounded-[10px] text-xs font-semibold hover:bg-[#E88712] disabled:opacity-50 transition-all"
+                className="flex items-center gap-1 px-3.5 h-8 bg-[#F89B2D] text-white rounded-lg text-xs font-semibold hover:bg-[#E88712] disabled:opacity-50 transition-all border-none"
               >
                 <Plus className="w-3.5 h-3.5" /> Add Note
-              </button>
+              </Button>
             </form>
 
             <div className="space-y-2 pt-1">
@@ -136,7 +137,7 @@ export function CustomerViewModal({
                 customer.notes.map((note) => (
                   <div
                     key={note.id}
-                    className="p-3 bg-[#F8F2E8]/60 border border-[#EFE7DD] rounded-[14px] space-y-1"
+                    className="p-3 bg-[#F8F2E8]/60 border border-[#EFE7DD] rounded-lg space-y-1"
                   >
                     <p className="text-xs text-[#111111] leading-relaxed">{note.text}</p>
                     <span className="text-[10px] text-[#7A7A7A] flex items-center gap-1">
@@ -150,16 +151,16 @@ export function CustomerViewModal({
           </div>
         </div>
 
-        {/* Fixed Footer */}
+        {/* Footer */}
         <div className="p-4 px-6 border-t border-[#EFE7DD] bg-white flex justify-end flex-shrink-0">
-          <button
+          <Button
             onClick={onClose}
-            className="px-5 py-2.5 rounded-[14px] text-sm font-semibold bg-[#111111] text-white hover:bg-neutral-800 transition-all"
+            className="px-5 h-11 rounded-lg text-sm font-semibold bg-[#111111] text-white hover:bg-neutral-800 transition-all border-none"
           >
             Close
-          </button>
+          </Button>
         </div>
-      </div>
-    </div>
+      </DialogContent>
+    </Dialog>
   );
 }
