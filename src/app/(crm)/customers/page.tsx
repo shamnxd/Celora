@@ -72,7 +72,7 @@ export default function CustomersPage() {
     sortOrder,
   });
 
-  const { savedFilters, saveFilter } = useSavedFilters();
+  const { savedFilters, saveFilter, deleteFilter } = useSavedFilters();
 
   const customers = data?.customers || [];
   const totalCount = data?.total || 0;
@@ -195,6 +195,7 @@ export default function CustomersPage() {
           setCriteria(sf.criteria);
           setPage(1);
         }}
+        onDeleteSavedFilter={deleteFilter}
       />
 
       {/* Data Table */}

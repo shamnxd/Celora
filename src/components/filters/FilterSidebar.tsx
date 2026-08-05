@@ -12,6 +12,7 @@ import {
   Building2,
   Tag,
   SlidersHorizontal,
+  Trash2,
 } from "lucide-react";
 import { FilterCriteria, CustomerStatus, SavedFilter } from "../../types/customer";
 import {
@@ -23,6 +24,8 @@ import {
 import { Popover, PopoverContent, PopoverTrigger } from "../ui/popover";
 import { Calendar } from "../ui/calendar";
 import { Button } from "../ui/button";
+import { Input } from "../ui/input";
+import { Checkbox } from "../ui/checkbox";
 
 interface FilterSidebarProps {
   isOpen: boolean;
@@ -33,6 +36,7 @@ interface FilterSidebarProps {
   savedFilters: SavedFilter[];
   onSaveFilter: (name: string) => void;
   onApplySavedFilter: (filter: SavedFilter) => void;
+  onDeleteSavedFilter: (id: string) => Promise<void>;
 }
 
 const STATUS_OPTIONS: { label: string; value: CustomerStatus }[] = [
@@ -52,11 +56,13 @@ export function FilterSidebar({
   savedFilters,
   onSaveFilter,
   onApplySavedFilter,
+  onDeleteSavedFilter,
 }: FilterSidebarProps) {
   const [localCriteria, setLocalCriteria] = useState<FilterCriteria>(criteria);
   const [saveModalOpen, setSaveModalOpen] = useState(false);
   const [filterNameInput, setFilterNameInput] = useState("");
   const [companyDropdownOpen, setCompanyDropdownOpen] = useState(false);
+  const [companySearch, setCompanySearch] = useState("");
 
   useEffect(() => {
     setLocalCriteria(criteria);
@@ -113,31 +119,42 @@ export function FilterSidebar({
     setSaveModalOpen(false);
   };
 
+  const handleToggleCompanyDropdown = () => {
+    setCompanyDropdownOpen((prev) => {
+      if (!prev) setCompanySearch("");
+      return !prev;
+    });
+  };
+
+  const filteredCompanies = availableCompanies.filter((comp) =>
+    comp.toLowerCase().includes(companySearch.toLowerCase())
+  );
+
   return (
     <Sheet open={isOpen} onOpenChange={(open) => !open && onClose()}>
       <SheetContent
         side="right"
         showCloseButton={false}
-        className="w-full sm:max-w-md bg-[#161B22] text-white border-l border-[#30363D] p-0 flex flex-col h-full shadow-2xl focus:outline-none"
+        className="w-full sm:max-w-md bg-white text-[#111111] border-l border-[#EFE7DD] p-0 flex flex-col h-full shadow-2xl focus:outline-none"
       >
         {/* Header */}
-        <SheetHeader className="p-6 border-b border-[#30363D] flex flex-row items-center justify-between space-y-0 flex-shrink-0 bg-[#161B22]">
+        <SheetHeader className="p-5 border-b border-[#EFE7DD] flex flex-row items-center justify-between space-y-0 flex-shrink-0 bg-white">
           <div className="flex items-center gap-2">
             <SlidersHorizontal className="w-5 h-5 text-[#F89B2D]" />
-            <SheetTitle className="text-xl font-bold text-white tracking-tight">
+            <SheetTitle className="text-xl font-bold text-[#111111] tracking-tight">
               Filters
             </SheetTitle>
           </div>
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2">
             <button
               onClick={() => setSaveModalOpen(true)}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-neutral-600 text-xs font-semibold text-neutral-300 hover:text-white hover:border-neutral-400 transition-all"
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-[#EFE7DD] bg-white text-xs font-semibold text-[#7A7A7A] hover:text-[#111111] hover:border-[#F89B2D] transition-all"
             >
               <Save className="w-3.5 h-3.5" /> Save Filter
             </button>
             <button
               onClick={onClose}
-              className="w-8 h-8 rounded-full bg-[#21262D] flex items-center justify-center text-neutral-400 hover:text-white transition-colors"
+              className="w-8 h-8 rounded-full bg-white border border-[#EFE7DD] flex items-center justify-center text-[#7A7A7A] hover:text-[#111111] transition-colors"
             >
               <X className="w-4 h-4" />
             </button>
@@ -145,17 +162,17 @@ export function FilterSidebar({
         </SheetHeader>
 
         {/* Scrollable Filter Body */}
-        <div className="flex-1 overflow-y-auto p-6 space-y-6">
-          {/* Status Section */}
-          <div className="space-y-3">
+        <div className="flex-1 overflow-y-auto px-5 pb-5 pt-3 space-y-5">
+          {/* Status Section - Simplified checkbox list layout */}
+          <div className="space-y-2">
             <div className="flex items-center justify-between">
-              <label className="text-xs font-bold text-neutral-400 uppercase tracking-wider">
+              <label className="text-[11px] font-bold text-[#7A7A7A] uppercase tracking-wider">
                 Status
               </label>
               {localCriteria.statuses.length > 0 && (
                 <button
                   onClick={() => setLocalCriteria({ ...localCriteria, statuses: [] })}
-                  className="text-xs text-[#F89B2D] hover:underline font-medium"
+                  className="text-xs text-[#F89B2D] hover:underline font-semibold"
                 >
                   Clear All
                 </button>
@@ -167,23 +184,13 @@ export function FilterSidebar({
                 return (
                   <label
                     key={opt.value}
-                    onClick={() => toggleStatus(opt.value)}
-                    className={`flex items-center justify-between p-3 rounded-lg border cursor-pointer transition-all ${
-                      isSelected
-                        ? "bg-[#21262D] border-[#F89B2D] text-white"
-                        : "bg-[#0D1117]/60 border-[#30363D] text-neutral-300 hover:bg-[#21262D]"
-                    }`}
+                    className="flex items-center gap-2.5 text-sm text-[#111111] font-semibold cursor-pointer select-none"
                   >
-                    <span className="text-sm font-medium">{opt.label}</span>
-                    <div
-                      className={`w-5 h-5 rounded-md flex items-center justify-center border transition-all ${
-                        isSelected
-                          ? "bg-[#F89B2D] border-[#F89B2D] text-white"
-                          : "border-neutral-600 bg-transparent"
-                      }`}
-                    >
-                      {isSelected && <Check className="w-3.5 h-3.5 stroke-[3]" />}
-                    </div>
+                    <Checkbox
+                      checked={isSelected}
+                      onCheckedChange={() => toggleStatus(opt.value)}
+                    />
+                    <span>{opt.label}</span>
                   </label>
                 );
               })}
@@ -191,23 +198,23 @@ export function FilterSidebar({
           </div>
 
           {/* Company Filter Section */}
-          <div className="space-y-3 pt-4 border-t border-[#30363D]">
-            <label className="text-xs font-bold text-neutral-400 uppercase tracking-wider block">
+          <div className="space-y-2 pt-3.5 border-t border-[#EFE7DD]">
+            <label className="text-[11px] font-bold text-[#7A7A7A] uppercase tracking-wider block">
               Company
             </label>
 
             {localCriteria.companies.length > 0 && (
-              <div className="flex flex-wrap gap-2 mb-2">
+              <div className="flex flex-wrap gap-1.5 mb-2">
                 {localCriteria.companies.map((comp) => (
                   <span
                     key={comp}
-                    className="inline-flex items-center gap-1.5 px-3 py-1 bg-[#F89B2D]/20 border border-[#F89B2D]/40 text-[#F89B2D] rounded-full text-xs font-semibold"
+                    className="inline-flex items-center gap-1.5 px-3 py-1 bg-[#F8F2E8] border border-[#EFE7DD] text-[#111111] rounded-full text-xs font-semibold"
                   >
-                    <Tag className="w-3 h-3" />
+                    <Tag className="w-3 h-3 text-[#F89B2D]" />
                     {comp}
                     <button
                       onClick={() => toggleCompany(comp)}
-                      className="hover:text-white transition-colors ml-0.5"
+                      className="text-[#7A7A7A] hover:text-[#EF4444] transition-colors ml-0.5"
                     >
                       <X className="w-3 h-3" />
                     </button>
@@ -218,58 +225,66 @@ export function FilterSidebar({
 
             <div className="relative">
               <button
-                onClick={() => setCompanyDropdownOpen((prev) => !prev)}
-                className="w-full flex items-center justify-between px-4 py-2.5 bg-[#0D1117] border border-[#30363D] rounded-lg text-xs text-neutral-300 hover:border-neutral-500 transition-colors"
+                onClick={handleToggleCompanyDropdown}
+                className="w-full flex items-center justify-between px-4 py-2 bg-white border border-[#EFE7DD] rounded-lg text-xs text-[#111111] hover:border-[#F89B2D] transition-colors h-9"
               >
-                <span className="flex items-center gap-2">
-                  <Building2 className="w-4 h-4 text-neutral-400" />
+                <span className="font-semibold text-[#7A7A7A]">
                   Select Companies...
                 </span>
-                <span className="text-[10px] text-neutral-500">▼</span>
+                <span className="text-[10px] text-[#7A7A7A]">▼</span>
               </button>
 
               {companyDropdownOpen && (
-                <div className="absolute z-20 top-full left-0 right-0 mt-2 bg-[#21262D] border border-[#30363D] rounded-lg p-2 shadow-xl max-h-40 overflow-y-auto space-y-1">
-                  {availableCompanies.length === 0 ? (
-                    <p className="text-xs text-neutral-500 p-2">No companies found.</p>
-                  ) : (
-                    availableCompanies.map((comp) => {
-                      const isSelected = localCriteria.companies.includes(comp);
-                      return (
-                        <div
-                          key={comp}
-                          onClick={() => toggleCompany(comp)}
-                          className={`flex items-center justify-between p-2 rounded-lg text-xs cursor-pointer ${
-                            isSelected
-                              ? "bg-[#F89B2D]/20 text-[#F89B2D] font-bold"
-                              : "text-neutral-300 hover:bg-[#30363D]"
-                          }`}
-                        >
-                          <span>{comp}</span>
-                          {isSelected && <Check className="w-3.5 h-3.5" />}
-                        </div>
-                      );
-                    })
-                  )}
+                <div className="absolute z-20 top-full left-0 right-0 mt-1 bg-white border border-[#EFE7DD] rounded-lg p-2 shadow-xl max-h-48 overflow-y-auto space-y-1.5 flex flex-col">
+                  <input
+                    type="text"
+                    placeholder="Search companies..."
+                    value={companySearch}
+                    onChange={(e) => setCompanySearch(e.target.value)}
+                    className="w-full px-2.5 py-1.5 border border-[#EFE7DD] rounded-md text-xs text-[#111111] focus:outline-none focus:ring-1 focus:ring-[#F89B2D] flex-shrink-0"
+                  />
+                  <div className="overflow-y-auto max-h-36 space-y-0.5">
+                    {filteredCompanies.length === 0 ? (
+                      <p className="text-xs text-[#7A7A7A] p-2">No companies found.</p>
+                    ) : (
+                      filteredCompanies.map((comp) => {
+                        const isSelected = localCriteria.companies.includes(comp);
+                        return (
+                          <div
+                            key={comp}
+                            onClick={() => toggleCompany(comp)}
+                            className={`flex items-center justify-between p-2 rounded-lg text-xs cursor-pointer ${
+                              isSelected
+                                ? "bg-[#F89B2D]/10 text-[#F89B2D] font-bold"
+                                : "text-[#111111] hover:bg-[#F8F2E8]"
+                            }`}
+                          >
+                            <span>{comp}</span>
+                            {isSelected && <Check className="w-3.5 h-3.5 text-[#F89B2D]" />}
+                          </div>
+                        );
+                      })
+                    )}
+                  </div>
                 </div>
               )}
             </div>
           </div>
 
           {/* Date Range Section */}
-          <div className="space-y-3 pt-4 border-t border-[#30363D]">
-            <label className="text-xs font-bold text-neutral-400 uppercase tracking-wider block">
+          <div className="space-y-2 pt-3.5 border-t border-[#EFE7DD]">
+            <label className="text-[11px] font-bold text-[#7A7A7A] uppercase tracking-wider block">
               Last Contact Date Range
             </label>
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <span className="text-[10px] text-neutral-400 block mb-1">From</span>
+                <span className="text-[10px] text-[#7A7A7A] font-bold block mb-1">From</span>
                 <Popover>
-                  <PopoverTrigger className="w-full flex items-center justify-between px-3 py-2 bg-[#0D1117] border border-[#30363D] rounded-lg text-xs text-white focus:outline-none focus:border-[#F89B2D]">
+                  <PopoverTrigger className="w-full flex items-center justify-between px-3 py-1.5 bg-white border border-[#EFE7DD] rounded-lg text-xs text-[#111111] focus:outline-none focus:border-[#F89B2D] h-9 font-semibold">
                     <span>{localCriteria.dateFrom || "Select date"}</span>
-                    <CalendarIcon className="w-3.5 h-3.5 text-neutral-400" />
+                    <CalendarIcon className="w-3.5 h-3.5 text-[#7A7A7A]" />
                   </PopoverTrigger>
-                  <PopoverContent className="w-auto p-0 bg-[#21262D] border-[#30363D] text-white rounded-lg" align="start">
+                  <PopoverContent className="w-auto p-0 bg-white border border-[#EFE7DD] text-[#111111] rounded-lg shadow-xl" align="start">
                     <Calendar
                       mode="single"
                       selected={localCriteria.dateFrom ? new Date(localCriteria.dateFrom) : undefined}
@@ -279,20 +294,20 @@ export function FilterSidebar({
                           dateFrom: date ? date.toISOString().split("T")[0] : "",
                         })
                       }
-                      className="bg-[#21262D] text-white rounded-lg"
+                      className="bg-white text-[#111111] rounded-lg"
                     />
                   </PopoverContent>
                 </Popover>
               </div>
 
               <div>
-                <span className="text-[10px] text-neutral-400 block mb-1">To</span>
+                <span className="text-[10px] text-[#7A7A7A] font-bold block mb-1">To</span>
                 <Popover>
-                  <PopoverTrigger className="w-full flex items-center justify-between px-3 py-2 bg-[#0D1117] border border-[#30363D] rounded-lg text-xs text-white focus:outline-none focus:border-[#F89B2D]">
+                  <PopoverTrigger className="w-full flex items-center justify-between px-3 py-1.5 bg-white border border-[#EFE7DD] rounded-lg text-xs text-[#111111] focus:outline-none focus:border-[#F89B2D] h-9 font-semibold">
                     <span>{localCriteria.dateTo || "Select date"}</span>
-                    <CalendarIcon className="w-3.5 h-3.5 text-neutral-400" />
+                    <CalendarIcon className="w-3.5 h-3.5 text-[#7A7A7A]" />
                   </PopoverTrigger>
-                  <PopoverContent className="w-auto p-0 bg-[#21262D] border-[#30363D] text-white rounded-lg" align="start">
+                  <PopoverContent className="w-auto p-0 bg-white border border-[#EFE7DD] text-[#111111] rounded-lg shadow-xl" align="start">
                     <Calendar
                       mode="single"
                       selected={localCriteria.dateTo ? new Date(localCriteria.dateTo) : undefined}
@@ -302,7 +317,7 @@ export function FilterSidebar({
                           dateTo: date ? date.toISOString().split("T")[0] : "",
                         })
                       }
-                      className="bg-[#21262D] text-white rounded-lg"
+                      className="bg-white text-[#111111] rounded-lg"
                     />
                   </PopoverContent>
                 </Popover>
@@ -311,77 +326,90 @@ export function FilterSidebar({
           </div>
 
           {/* Field Specific Filters Section */}
-          <div className="space-y-4 pt-4 border-t border-[#30363D]">
+          <div className="space-y-3 pt-3.5 border-t border-[#EFE7DD]">
             <div>
-              <label className="text-xs font-bold text-neutral-400 uppercase tracking-wider block mb-1.5">
+              <label className="text-[11px] font-bold text-[#7A7A7A] uppercase tracking-wider block mb-1">
                 Phone Number
               </label>
               <div className="relative">
-                <Phone className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-neutral-500" />
-                <input
+                <Phone className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-[#7A7A7A]" />
+                <Input
                   type="text"
                   placeholder="Filter by phone..."
                   value={localCriteria.phone}
                   onChange={(e) =>
                     setLocalCriteria({ ...localCriteria, phone: e.target.value })
                   }
-                  className="w-full pl-9 pr-3 py-2 bg-[#0D1117] border border-[#30363D] rounded-lg text-xs text-white placeholder-neutral-500 focus:outline-none focus:border-[#F89B2D]"
+                  className="w-full pl-9 pr-3 py-2 bg-white border border-[#EFE7DD] rounded-lg text-xs text-[#111111] placeholder-[#9E9E9E] focus:outline-none focus:ring-2 focus:ring-[#F89B2D] h-9"
                 />
               </div>
             </div>
 
             <div>
-              <label className="text-xs font-bold text-neutral-400 uppercase tracking-wider block mb-1.5">
+              <label className="text-[11px] font-bold text-[#7A7A7A] uppercase tracking-wider block mb-1">
                 Email Contains
               </label>
               <div className="relative">
-                <Mail className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-neutral-500" />
-                <input
+                <Mail className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-[#7A7A7A]" />
+                <Input
                   type="text"
                   placeholder="e.g. @techflow.io"
                   value={localCriteria.email}
                   onChange={(e) =>
                     setLocalCriteria({ ...localCriteria, email: e.target.value })
                   }
-                  className="w-full pl-9 pr-3 py-2 bg-[#0D1117] border border-[#30363D] rounded-lg text-xs text-white placeholder-neutral-500 focus:outline-none focus:border-[#F89B2D]"
+                  className="w-full pl-9 pr-3 py-2 bg-white border border-[#EFE7DD] rounded-lg text-xs text-[#111111] placeholder-[#9E9E9E] focus:outline-none focus:ring-2 focus:ring-[#F89B2D] h-9"
                 />
               </div>
             </div>
           </div>
 
-          {/* Saved Filter Presets List */}
+          {/* Saved Filter Presets List - with remove action button */}
           {savedFilters.length > 0 && (
-            <div className="space-y-3 pt-4 border-t border-[#30363D]">
-              <label className="text-xs font-bold text-neutral-400 uppercase tracking-wider block">
+            <div className="space-y-2 pt-3.5 border-t border-[#EFE7DD]">
+              <label className="text-[11px] font-bold text-[#7A7A7A] uppercase tracking-wider block">
                 Saved Filters
               </label>
-              <div className="space-y-2">
+              <div className="space-y-1.5">
                 {savedFilters.map((sf) => (
-                  <button
+                  <div
                     key={sf.id}
-                    onClick={() => {
-                      onApplySavedFilter(sf);
-                      onClose();
-                    }}
-                    className="w-full flex items-center justify-between p-3 rounded-lg bg-[#0D1117] border border-[#30363D] hover:border-[#F89B2D] text-xs text-neutral-300 transition-all text-left group"
+                    className="flex items-center justify-between p-2.5 rounded-lg bg-[#F8F2E8]/40 border border-[#EFE7DD] hover:border-[#F89B2D] text-xs text-[#111111] font-semibold transition-all group"
                   >
-                    <span className="font-semibold group-hover:text-white">
+                    <span className="truncate mr-4 flex-1">
                       {sf.name}
                     </span>
-                    <span className="text-[10px] text-[#F89B2D] underline">Apply</span>
-                  </button>
+                    <div className="flex items-center gap-3.5 flex-shrink-0">
+                      <button
+                        onClick={() => {
+                          onApplySavedFilter(sf);
+                          onClose();
+                        }}
+                        className="text-[10px] text-[#F89B2D] hover:underline font-bold"
+                      >
+                        Apply
+                      </button>
+                      <button
+                        onClick={() => onDeleteSavedFilter(sf.id)}
+                        className="text-[#7A7A7A] hover:text-[#EF4444] transition-colors p-0.5"
+                        title="Delete Saved Filter"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+                  </div>
                 ))}
               </div>
             </div>
           )}
         </div>
 
-        {/* Save Filter Preset Modal Popup */}
+        {/* Save Filter Preset Inline Card */}
         {saveModalOpen && (
-          <div className="p-4 bg-[#21262D] border-t border-[#30363D]">
+          <div className="p-5 bg-white border-t border-[#EFE7DD] animate-in fade-in-50 slide-in-from-bottom-2 duration-200">
             <form onSubmit={handleSaveFilterSubmit} className="space-y-3">
-              <label className="text-xs font-bold text-white block">
-                Filter Name
+              <label className="text-[10px] font-bold text-[#7A7A7A] uppercase tracking-wider block">
+                Filter Preset Name
               </label>
               <input
                 type="text"
@@ -389,20 +417,20 @@ export function FilterSidebar({
                 value={filterNameInput}
                 onChange={(e) => setFilterNameInput(e.target.value)}
                 autoFocus
-                className="w-full px-3 py-2 bg-[#0D1117] border border-[#30363D] rounded-lg text-xs text-white focus:outline-none focus:border-[#F89B2D]"
+                className="w-full px-3.5 py-2.5 bg-white border border-[#EFE7DD] rounded-lg text-xs text-[#111111] placeholder-[#9E9E9E] focus:outline-none focus:ring-2 focus:ring-[#F89B2D]/20 focus:border-[#F89B2D] h-11 font-semibold"
               />
               <div className="flex justify-end gap-2">
                 <button
                   type="button"
                   onClick={() => setSaveModalOpen(false)}
-                  className="px-3 py-1.5 text-xs text-neutral-400 hover:text-white"
+                  className="px-4 h-9 text-xs font-semibold text-[#7A7A7A] hover:text-[#111111] bg-transparent hover:bg-[#F8F2E8] rounded-lg transition-all"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={!filterNameInput.trim()}
-                  className="px-3.5 py-1.5 bg-[#F89B2D] text-white rounded-lg text-xs font-semibold disabled:opacity-50"
+                  className="px-4.5 h-9 bg-[#111111] hover:bg-neutral-800 text-white rounded-lg text-xs font-semibold disabled:opacity-50 disabled:bg-neutral-200 disabled:text-neutral-400 transition-all border-none"
                 >
                   Save Preset
                 </button>
@@ -412,20 +440,22 @@ export function FilterSidebar({
         )}
 
         {/* Footer Actions */}
-        <div className="p-6 border-t border-[#30363D] bg-[#161B22] flex items-center gap-3 flex-shrink-0">
-          <button
+        <div className="p-5 border-t border-[#EFE7DD] bg-white flex items-center gap-3 flex-shrink-0">
+          <Button
+            type="button"
+            variant="ghost"
             onClick={handleReset}
-            className="flex-1 flex items-center justify-center gap-2 py-3 px-4 rounded-lg bg-[#21262D] hover:bg-[#30363D] text-neutral-300 font-semibold text-xs transition-all"
+            className="flex-1 flex items-center justify-center gap-2 h-11 rounded-lg border border-[#EFE7DD] bg-white text-[#7A7A7A] hover:bg-[#F8F2E8] font-bold text-xs transition-all"
           >
             <RotateCcw className="w-3.5 h-3.5" /> Clear Filters
-          </button>
+          </Button>
 
-          <button
+          <Button
             onClick={handleApply}
-            className="flex-1 py-3 px-4 rounded-lg bg-[#F89B2D] hover:bg-[#E88712] text-white font-bold text-xs shadow-md transition-all text-center"
+            className="flex-1 h-11 rounded-lg bg-[#111111] hover:bg-neutral-800 text-white font-bold text-xs shadow-md transition-all text-center border-none"
           >
             Apply Filters
-          </button>
+          </Button>
         </div>
       </SheetContent>
     </Sheet>
