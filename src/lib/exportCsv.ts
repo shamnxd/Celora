@@ -1,27 +1,42 @@
+import * as XLSX from "xlsx";
 import { Customer } from "../types/customer";
 
-export function exportCustomersToCSV(customers: Customer[], filename: string = "celora_customers_export.csv") {
+export function exportCustomersToCSV(
+  customers: Customer[],
+  filename: string = "celora_customers_export.xlsx"
+) {
   if (!customers || customers.length === 0) return;
 
-  const headers = ["ID", "Name", "Email", "Phone", "Company", "Status", "Last Contact", "Created Date"];
-  const rows = customers.map((c) => [
-    c.id,
-    `"${c.name.replace(/"/g, '""')}"`,
-    `"${c.email.replace(/"/g, '""')}"`,
-    `"${c.phone.replace(/"/g, '""')}"`,
-    `"${c.company.replace(/"/g, '""')}"`,
-    c.status,
-    c.lastContact,
-    c.createdAt,
-  ]);
+  const data = customers.map((c) => ({
+    ID: c.id,
+    Name: c.name,
+    Email: c.email,
+    Phone: c.phone,
+    Company: c.company,
+    Status: c.status.charAt(0).toUpperCase() + c.status.slice(1),
+    "Last Contact": c.lastContact,
+    "Created Date": c.createdAt,
+  }));
 
-  const csvContent = [headers.join(","), ...rows.map((e) => e.join(","))].join("\n");
-  const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement("a");
-  link.setAttribute("href", url);
-  link.setAttribute("download", filename);
-  document.body.appendChild(link);
-  link.click();
-  document.body.removeChild(link);
+  const worksheet = XLSX.utils.json_to_sheet(data);
+
+  // Auto-calculate column widths for all fields with generous padding
+  const headers = Object.keys(data[0]) as (keyof (typeof data)[0])[];
+  const colWidths = headers.map((header) => {
+    const maxContentLen = Math.max(
+      header.length,
+      ...data.map((row) => String(row[header] || "").length)
+    );
+    return { wch: Math.max(maxContentLen + 5, 14) };
+  });
+
+  worksheet["!cols"] = colWidths;
+
+  const workbook = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(workbook, worksheet, "Customers");
+
+  // Output as Excel spreadsheet (.xlsx)
+  const exportFilename = filename.replace(/\.csv$/, ".xlsx");
+
+  XLSX.writeFile(workbook, exportFilename.endsWith(".xlsx") ? exportFilename : `${exportFilename}.xlsx`);
 }

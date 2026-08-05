@@ -136,12 +136,12 @@ export default function CustomersPage() {
   };
 
   const handleExportAll = () => {
-    exportCustomersToCSV(customers, "celora_customers.csv");
+    exportCustomersToCSV(customers, "celora_customers.xlsx");
   };
 
   const handleExportSelected = () => {
     const selectedCustomers = customers.filter((c) => selectedIds.includes(c.id));
-    exportCustomersToCSV(selectedCustomers, "selected_customers.csv");
+    exportCustomersToCSV(selectedCustomers, "selected_customers.xlsx");
   };
 
   return (
@@ -162,7 +162,7 @@ export default function CustomersPage() {
             onClick={handleExportAll}
             className="flex items-center gap-2 h-11 px-4 bg-white border border-[#EFE7DD] text-[#111111] hover:bg-[#F8F2E8] rounded-lg text-sm font-semibold transition-all cursor-pointer"
           >
-            <Download className="w-4 h-4" /> Export CSV
+            <Download className="w-4 h-4" /> Export Excel
           </button>
         </div>
       </div>
