@@ -27,6 +27,7 @@ import {
   Trash2,
   ChevronLeft,
   ChevronRight,
+  ChevronDown,
   UserCheck,
   UserMinus,
   PhoneCall,
@@ -34,8 +35,9 @@ import {
   Filter,
   X,
   Plus,
+  Check,
 } from "lucide-react";
-import { Customer, SortField, SortOrder } from "../../types/customer";
+import { Customer, SortField, SortOrder, FilterCriteria } from "../../types/customer";
 import {
   Table,
   TableBody,
@@ -50,6 +52,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "../ui/dropdown-menu";
+import { Popover, PopoverContent, PopoverTrigger } from "../ui/popover";
 import { Skeleton } from "../ui/skeleton";
 import { Input } from "../ui/input";
 import { Button } from "../ui/button";
@@ -80,6 +83,9 @@ interface CustomerTableProps {
   activeFilterCount: number;
   onResetFilters: () => void;
   onAddCustomer: () => void;
+  criteria: FilterCriteria;
+  onCriteriaChange: (newCriteria: FilterCriteria) => void;
+  availableCompanies: string[];
 }
 
 interface SortableRowProps {
@@ -114,7 +120,7 @@ function SortableRow({
       ref={setNodeRef}
       style={style}
       className={`border-b border-[#EFE7DD] dark:border-[#2A2A2A] hover:bg-[#F8F2E8]/60 dark:hover:bg-neutral-800/60 transition-colors ${
-        isSelected ? "bg-[#FFF5EB] dark:bg-orange-950/40" : ""
+        isSelected ? "bg-[#FFF5EB] dark:bg-neutral-800/90" : ""
       }`}
     >
       <TableCell className="p-3 text-center w-10">
@@ -225,6 +231,9 @@ export function CustomerTable({
   activeFilterCount,
   onResetFilters,
   onAddCustomer,
+  criteria,
+  onCriteriaChange,
+  availableCompanies,
 }: CustomerTableProps) {
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 5 } }),
@@ -250,20 +259,168 @@ export function CustomerTable({
     }
   };
 
+  const [companyQuickSearch, setCompanyQuickSearch] = useState("");
+  const [companyQuickOpen, setCompanyQuickOpen] = useState(false);
+
+  const filteredQuickCompanies = availableCompanies.filter((comp) =>
+    comp.toLowerCase().includes(companyQuickSearch.toLowerCase())
+  );
+
   return (
     <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
     <div className="bg-white dark:bg-[#1E1E1E] rounded-xl shadow-[0_10px_40px_rgba(0,0,0,0.06)] border border-[#EFE7DD] dark:border-[#2A2A2A] overflow-hidden">
       {/* Top Search & Filter Trigger Bar (Moved inside Table Card) */}
       <div className="p-4 border-b border-[#EFE7DD] dark:border-[#2A2A2A] flex flex-col sm:flex-row items-center justify-between gap-3 bg-white dark:bg-[#1E1E1E]">
-        <div className="relative w-full sm:max-w-xs">
-          <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-[#7A7A7A] dark:text-neutral-400 z-10" />
-          <Input
-            type="text"
-            placeholder="Quick search by name, email, or company..."
-            value={search}
-            onChange={(e) => onSearchChange(e.target.value)}
-            className="w-full pl-10 pr-4 h-11 bg-white dark:bg-[#121212] border border-[#EFE7DD] dark:border-[#2A2A2A] rounded-lg text-sm text-[#111111] dark:text-[#F5F5F5] placeholder-[#9E9E9E]"
-          />
+        <div className="flex items-center gap-2.5 w-full sm:w-auto flex-wrap sm:flex-nowrap">
+          <div className="relative w-full sm:w-64">
+            <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-[#7A7A7A] dark:text-neutral-400 z-10" />
+            <Input
+              type="text"
+              placeholder="Search..."
+              value={search}
+              onChange={(e) => onSearchChange(e.target.value)}
+              className="w-full pl-10 pr-4 h-10 bg-white dark:bg-[#121212] border border-[#EFE7DD] dark:border-[#2A2A2A] rounded-lg text-xs text-[#111111] dark:text-[#F5F5F5] placeholder-[#9E9E9E]"
+            />
+          </div>
+
+          {/* Quick Dropdown Filters (Status: All, Company: All with search) */}
+          <div className="flex items-center gap-2">
+            {/* Status Quick Filter Pill */}
+            <DropdownMenu>
+              <DropdownMenuTrigger className="flex items-center gap-1.5 px-3 h-10 rounded-lg bg-white dark:bg-[#121212] border border-[#EFE7DD] dark:border-[#2A2A2A] text-xs font-semibold text-[#111111] dark:text-[#F5F5F5] hover:bg-[#F8F2E8] dark:hover:bg-neutral-800 transition-all cursor-pointer outline-none">
+                <span>
+                  Status:{" "}
+                  <span className="text-[#F89B2D] capitalize">
+                    {criteria.statuses.length === 1
+                      ? criteria.statuses[0]
+                      : criteria.statuses.length > 1
+                      ? `${criteria.statuses.length} selected`
+                      : "All"}
+                  </span>
+                </span>
+                <ChevronDown className="w-3.5 h-3.5 text-[#7A7A7A] dark:text-neutral-400" />
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="start" className="bg-white dark:bg-[#1E1E1E] text-[#111111] dark:text-[#F5F5F5] border border-[#EFE7DD] dark:border-[#2A2A2A] shadow-xs min-w-44 rounded-xl p-1.5 outline-none z-50">
+                <DropdownMenuItem
+                  onClick={() => onCriteriaChange({ ...criteria, statuses: [] })}
+                  className={`flex items-center justify-between px-3 py-2.5 rounded-lg text-xs font-semibold cursor-pointer transition-colors my-0.5 ${
+                    criteria.statuses.length === 0
+                      ? "bg-[#F89B2D]/10 text-[#F89B2D]"
+                      : "hover:bg-[#F8F2E8] dark:hover:bg-neutral-800"
+                  }`}
+                >
+                  <span>All Statuses</span>
+                  {criteria.statuses.length === 0 && <Check className="w-3.5 h-3.5 text-[#F89B2D]" />}
+                </DropdownMenuItem>
+                <DropdownMenuItem
+                  onClick={() => onCriteriaChange({ ...criteria, statuses: ["active"] })}
+                  className={`flex items-center justify-between px-3 py-2.5 rounded-lg text-xs font-semibold cursor-pointer transition-colors my-0.5 text-[#3DBB63] ${
+                    criteria.statuses.includes("active")
+                      ? "bg-[#EBF7EE] dark:bg-emerald-950/40"
+                      : "hover:bg-[#F8F2E8] dark:hover:bg-neutral-800"
+                  }`}
+                >
+                  <span>Active</span>
+                  {criteria.statuses.includes("active") && <Check className="w-3.5 h-3.5 text-[#3DBB63]" />}
+                </DropdownMenuItem>
+                <DropdownMenuItem
+                  onClick={() => onCriteriaChange({ ...criteria, statuses: ["lead"] })}
+                  className={`flex items-center justify-between px-3 py-2.5 rounded-lg text-xs font-semibold cursor-pointer transition-colors my-0.5 text-[#F89B2D] ${
+                    criteria.statuses.includes("lead")
+                      ? "bg-[#FFF5EB] dark:bg-orange-950/40"
+                      : "hover:bg-[#F8F2E8] dark:hover:bg-neutral-800"
+                  }`}
+                >
+                  <span>Lead</span>
+                  {criteria.statuses.includes("lead") && <Check className="w-3.5 h-3.5 text-[#F89B2D]" />}
+                </DropdownMenuItem>
+                <DropdownMenuItem
+                  onClick={() => onCriteriaChange({ ...criteria, statuses: ["prospect"] })}
+                  className={`flex items-center justify-between px-3 py-2.5 rounded-lg text-xs font-semibold cursor-pointer transition-colors my-0.5 text-[#F89B2D] ${
+                    criteria.statuses.includes("prospect")
+                      ? "bg-[#FFF5EB] dark:bg-orange-950/40"
+                      : "hover:bg-[#F8F2E8] dark:hover:bg-neutral-800"
+                  }`}
+                >
+                  <span>Prospect</span>
+                  {criteria.statuses.includes("prospect") && <Check className="w-3.5 h-3.5 text-[#F89B2D]" />}
+                </DropdownMenuItem>
+                <DropdownMenuItem
+                  onClick={() => onCriteriaChange({ ...criteria, statuses: ["inactive"] })}
+                  className={`flex items-center justify-between px-3 py-2.5 rounded-lg text-xs font-semibold cursor-pointer transition-colors my-0.5 text-[#9E9E9E] ${
+                    criteria.statuses.includes("inactive")
+                      ? "bg-neutral-100 dark:bg-neutral-800"
+                      : "hover:bg-[#F8F2E8] dark:hover:bg-neutral-800"
+                  }`}
+                >
+                  <span>Inactive</span>
+                  {criteria.statuses.includes("inactive") && <Check className="w-3.5 h-3.5 text-[#9E9E9E]" />}
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+
+            {/* Company Quick Filter Pill with Search */}
+            <Popover open={companyQuickOpen} onOpenChange={setCompanyQuickOpen}>
+              <PopoverTrigger className="flex items-center gap-1.5 px-3 h-10 rounded-lg bg-white dark:bg-[#121212] border border-[#EFE7DD] dark:border-[#2A2A2A] text-xs font-semibold text-[#111111] dark:text-[#F5F5F5] hover:bg-[#F8F2E8] dark:hover:bg-neutral-800 transition-all cursor-pointer outline-none">
+                <span>
+                  Company:{" "}
+                  <span className="text-[#F89B2D]">
+                    {criteria.companies.length === 1
+                      ? criteria.companies[0]
+                      : criteria.companies.length > 1
+                      ? `${criteria.companies.length} selected`
+                      : "All"}
+                  </span>
+                </span>
+                <ChevronDown className="w-3.5 h-3.5 text-[#7A7A7A] dark:text-neutral-400" />
+              </PopoverTrigger>
+              <PopoverContent align="start" className="w-56 p-2 bg-white dark:bg-[#1E1E1E] text-[#111111] dark:text-[#F5F5F5] border border-[#EFE7DD] dark:border-[#2A2A2A] shadow-xs rounded-xl outline-none flex flex-col gap-1.5 z-50">
+                <input
+                  type="text"
+                  placeholder="Search company..."
+                  value={companyQuickSearch}
+                  onChange={(e) => setCompanyQuickSearch(e.target.value)}
+                  className="w-full px-2.5 py-1.5 bg-white dark:bg-[#121212] border border-[#EFE7DD] dark:border-[#2A2A2A] rounded-md text-xs text-[#111111] dark:text-[#F5F5F5] placeholder-[#9E9E9E] focus:outline-none focus:ring-1 focus:ring-[#F89B2D] flex-shrink-0"
+                />
+                <div className="overflow-y-auto max-h-48 space-y-0.5">
+                  <div
+                    onClick={() => {
+                      onCriteriaChange({ ...criteria, companies: [] });
+                      setCompanyQuickOpen(false);
+                    }}
+                    className={`flex items-center justify-between px-3 py-2.5 rounded-lg text-xs font-semibold cursor-pointer transition-colors ${
+                      criteria.companies.length === 0
+                        ? "bg-[#F89B2D]/10 text-[#F89B2D]"
+                        : "hover:bg-[#F8F2E8] dark:hover:bg-neutral-800"
+                    }`}
+                  >
+                    <span>All Companies</span>
+                    {criteria.companies.length === 0 && <Check className="w-3.5 h-3.5 text-[#F89B2D]" />}
+                  </div>
+                  {filteredQuickCompanies.map((comp) => {
+                    const isSelected = criteria.companies.includes(comp);
+                    return (
+                      <div
+                        key={comp}
+                        onClick={() => {
+                          onCriteriaChange({ ...criteria, companies: [comp] });
+                          setCompanyQuickOpen(false);
+                        }}
+                        className={`flex items-center justify-between px-3 py-2.5 rounded-lg text-xs cursor-pointer transition-colors ${
+                          isSelected
+                            ? "bg-[#F89B2D]/10 text-[#F89B2D] font-bold"
+                            : "hover:bg-[#F8F2E8] dark:hover:bg-neutral-800"
+                        }`}
+                      >
+                        <span>{comp}</span>
+                        {isSelected && <Check className="w-3.5 h-3.5 text-[#F89B2D]" />}
+                      </div>
+                    );
+                  })}
+                </div>
+              </PopoverContent>
+            </Popover>
+          </div>
         </div>
 
         <div className="flex items-center gap-3 w-full sm:w-auto justify-end">
@@ -278,7 +435,8 @@ export function CustomerTable({
 
           <button
             onClick={onToggleFilters}
-            className="relative flex items-center justify-center h-11 w-11 rounded-lg bg-white dark:bg-[#121212] border border-[#EFE7DD] dark:border-[#2A2A2A] text-[#111111] dark:text-[#F5F5F5] hover:bg-[#F8F2E8] dark:hover:bg-neutral-800 transition-all cursor-pointer"
+            className="relative flex items-center justify-center h-10 w-10 rounded-lg bg-white dark:bg-[#121212] border border-[#EFE7DD] dark:border-[#2A2A2A] text-[#111111] dark:text-[#F5F5F5] hover:bg-[#F8F2E8] dark:hover:bg-neutral-800 transition-all cursor-pointer"
+            title="All Advanced Filters"
           >
             <Filter className="w-4 h-4" />
             {activeFilterCount > 0 && (
@@ -290,7 +448,7 @@ export function CustomerTable({
 
           <Button
             onClick={onAddCustomer}
-            className="flex items-center gap-2 px-5 h-11 bg-[#111111] dark:bg-[#F5F5F5] text-white dark:text-[#111111] hover:bg-neutral-800 dark:hover:bg-neutral-200 rounded-lg text-sm font-semibold transition-all border-none cursor-pointer"
+            className="flex items-center gap-2 px-5 h-10 bg-[#111111] dark:bg-[#F5F5F5] text-white dark:text-[#111111] hover:bg-neutral-800 dark:hover:bg-neutral-200 rounded-lg text-xs font-semibold transition-all border-none cursor-pointer"
           >
             <Plus className="w-4 h-4" /> Add Customer
           </Button>
@@ -382,15 +540,28 @@ export function CustomerTable({
       <div className="p-4 border-t border-[#EFE7DD] dark:border-[#2A2A2A] flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[#7A7A7A] dark:text-neutral-400">
         <div className="flex items-center gap-2">
           <span>Show</span>
-          <select
-            value={pageSize}
-            onChange={(e) => onPageSizeChange(Number(e.target.value))}
-            className="px-2 py-1 bg-white dark:bg-[#121212] border border-[#EFE7DD] dark:border-[#2A2A2A] rounded-lg text-[#111111] dark:text-[#F5F5F5] focus:outline-none"
-          >
-            <option value={10}>10</option>
-            <option value={25}>25</option>
-            <option value={50}>50</option>
-          </select>
+          <DropdownMenu>
+            <DropdownMenuTrigger className="flex items-center gap-1.5 px-3 h-8 rounded-lg bg-white dark:bg-[#121212] border border-[#EFE7DD] dark:border-[#2A2A2A] text-xs font-semibold text-[#111111] dark:text-[#F5F5F5] hover:bg-[#F8F2E8] dark:hover:bg-neutral-800 transition-all cursor-pointer outline-none">
+              <span>{pageSize}</span>
+              <ChevronDown className="w-3.5 h-3.5 text-[#7A7A7A] dark:text-neutral-400" />
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="start" className="bg-white dark:bg-[#1E1E1E] text-[#111111] dark:text-[#F5F5F5] border border-[#EFE7DD] dark:border-[#2A2A2A] shadow-xs min-w-24 rounded-xl p-1.5 outline-none z-50">
+              {[10, 25, 50].map((sz) => (
+                <DropdownMenuItem
+                  key={sz}
+                  onClick={() => onPageSizeChange(sz)}
+                  className={`flex items-center justify-between px-3 py-2 rounded-lg text-xs font-semibold cursor-pointer transition-colors my-0.5 ${
+                    pageSize === sz
+                      ? "bg-[#F89B2D]/10 text-[#F89B2D]"
+                      : "hover:bg-[#F8F2E8] dark:hover:bg-neutral-800"
+                  }`}
+                >
+                  <span>{sz}</span>
+                  {pageSize === sz && <Check className="w-3.5 h-3.5 text-[#F89B2D]" />}
+                </DropdownMenuItem>
+              ))}
+            </DropdownMenuContent>
+          </DropdownMenu>
           <span>per page (Total {totalCount} records)</span>
         </div>
 

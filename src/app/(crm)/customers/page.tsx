@@ -228,10 +228,16 @@ export default function CustomersPage() {
           setPage(1);
         }}
         onAddCustomer={() => {
-          setEditingCustomer(null);
           setFormModalMode("add");
+          setEditingCustomer(null);
           setFormModalOpen(true);
         }}
+        criteria={criteria}
+        onCriteriaChange={(newCriteria) => {
+          setCriteria(newCriteria);
+          setPage(1);
+        }}
+        availableCompanies={availableCompanies}
       />
 
       {/* Bulk Action Floating Bar */}
