@@ -1,0 +1,41 @@
+export type CustomerStatus = "active" | "prospect" | "lead" | "inactive" | "archive";
+
+export interface CustomerNote {
+  id: string;
+  text: string;
+  createdAt: string;
+}
+
+export interface Customer {
+  id: string;
+  name: string;
+  email: string;
+  phone: string;
+  company: string;
+  status: CustomerStatus;
+  avatar?: string;
+  lastContact: string;
+  notes: CustomerNote[];
+  createdAt: string;
+  order: number;
+}
+
+export interface FilterCriteria {
+  search: string;
+  statuses: CustomerStatus[];
+  companies: string[];
+  dateFrom: string;
+  dateTo: string;
+  phone: string;
+  email: string;
+}
+
+export interface SavedFilter {
+  id: string;
+  name: string;
+  criteria: FilterCriteria;
+  order: number;
+}
+
+export type SortField = "name" | "email" | "lastContact" | "company";
+export type SortOrder = "asc" | "desc";

@@ -1,0 +1,162 @@
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { toast } from "sonner";
+import { customerService, GetCustomersParams } from "../services/customerService";
+import { Customer, CustomerStatus, FilterCriteria } from "../types/customer";
+
+export const CUSTOMERS_QUERY_KEY = ["customers"];
+export const SAVED_FILTERS_QUERY_KEY = ["savedFilters"];
+
+export function useCustomers(params: GetCustomersParams = {}) {
+  const queryClient = useQueryClient();
+
+  const customersQuery = useQuery({
+    queryKey: [...CUSTOMERS_QUERY_KEY, params],
+    queryFn: () => customerService.getCustomers(params),
+  });
+
+  const createMutation = useMutation({
+    mutationFn: (data: Omit<Customer, "id" | "createdAt" | "order" | "notes"> & { notes?: string }) =>
+      customerService.createCustomer(data),
+    onSuccess: (newCustomer) => {
+      queryClient.invalidateQueries({ queryKey: CUSTOMERS_QUERY_KEY });
+      toast.success(`Customer "${newCustomer.name}" created successfully`);
+    },
+    onError: (err: Error) => {
+      toast.error(err.message || "Failed to create customer");
+    },
+  });
+
+  const updateMutation = useMutation({
+    mutationFn: ({
+      id,
+      payload,
+    }: {
+      id: string;
+      payload: {
+        name?: string;
+        email?: string;
+        phone?: string;
+        company?: string;
+        status?: CustomerStatus;
+        lastContact?: string;
+        avatar?: string;
+        notes?: string;
+      };
+    }) => customerService.updateCustomer(id, payload),
+    onSuccess: (updated) => {
+      queryClient.invalidateQueries({ queryKey: CUSTOMERS_QUERY_KEY });
+      toast.success(`Customer "${updated.name}" updated successfully`);
+    },
+    onError: (err: Error) => {
+      toast.error(err.message || "Failed to update customer");
+    },
+  });
+
+  const addNoteMutation = useMutation({
+    mutationFn: ({ customerId, text }: { customerId: string; text: string }) =>
+      customerService.addNote(customerId, text),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: CUSTOMERS_QUERY_KEY });
+      toast.success("Note added successfully");
+    },
+    onError: (err: Error) => {
+      toast.error(err.message || "Failed to add note");
+    },
+  });
+
+  const deleteMutation = useMutation({
+    mutationFn: (id: string) => customerService.deleteCustomer(id),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: CUSTOMERS_QUERY_KEY });
+      toast.success("Customer removed successfully");
+    },
+    onError: (err: Error) => {
+      toast.error(err.message || "Failed to delete customer");
+    },
+  });
+
+  const bulkDeleteMutation = useMutation({
+    mutationFn: (ids: string[]) => customerService.bulkDeleteCustomers(ids),
+    onSuccess: (_, ids) => {
+      queryClient.invalidateQueries({ queryKey: CUSTOMERS_QUERY_KEY });
+      toast.success(`Deleted ${ids.length} selected customers`);
+    },
+    onError: (err: Error) => {
+      toast.error(err.message || "Failed to bulk delete customers");
+    },
+  });
+
+  const bulkUpdateStatusMutation = useMutation({
+    mutationFn: ({ ids, status }: { ids: string[]; status: CustomerStatus }) =>
+      customerService.bulkUpdateStatus(ids, status),
+    onSuccess: (_, { ids, status }) => {
+      queryClient.invalidateQueries({ queryKey: CUSTOMERS_QUERY_KEY });
+      toast.success(`Updated status for ${ids.length} customers to ${status}`);
+    },
+    onError: (err: Error) => {
+      toast.error(err.message || "Failed to update customer status");
+    },
+  });
+
+  const reorderMutation = useMutation({
+    mutationFn: (reorderedIds: string[]) => customerService.reorderCustomers(reorderedIds),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: CUSTOMERS_QUERY_KEY });
+      toast.success("Customer order updated");
+    },
+  });
+
+  return {
+    ...customersQuery,
+    createCustomer: createMutation.mutateAsync,
+    isCreating: createMutation.isPending,
+    updateCustomer: updateMutation.mutateAsync,
+    isUpdating: updateMutation.isPending,
+    addNote: addNoteMutation.mutateAsync,
+    isAddingNote: addNoteMutation.isPending,
+    deleteCustomer: deleteMutation.mutateAsync,
+    isDeleting: deleteMutation.isPending,
+    bulkDeleteCustomers: bulkDeleteMutation.mutateAsync,
+    isBulkDeleting: bulkDeleteMutation.isPending,
+    bulkUpdateStatus: bulkUpdateStatusMutation.mutateAsync,
+    isBulkUpdating: bulkUpdateStatusMutation.isPending,
+    reorderCustomers: reorderMutation.mutateAsync,
+  };
+}
+
+export function useSavedFilters() {
+  const queryClient = useQueryClient();
+
+  const savedFiltersQuery = useQuery({
+    queryKey: SAVED_FILTERS_QUERY_KEY,
+    queryFn: () => customerService.getSavedFilters(),
+  });
+
+  const saveFilterMutation = useMutation({
+    mutationFn: ({ name, criteria }: { name: string; criteria: FilterCriteria }) =>
+      customerService.saveFilter(name, criteria),
+    onSuccess: (newFilter) => {
+      queryClient.invalidateQueries({ queryKey: SAVED_FILTERS_QUERY_KEY });
+      toast.success(`Filter template "${newFilter.name}" saved`);
+    },
+    onError: (err: Error) => {
+      toast.error(err.message || "Failed to save filter template");
+    },
+  });
+
+  const deleteFilterMutation = useMutation({
+    mutationFn: (id: string) => customerService.deleteSavedFilter(id),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: SAVED_FILTERS_QUERY_KEY });
+      toast.success("Saved filter removed");
+    },
+  });
+
+  return {
+    savedFilters: savedFiltersQuery.data || [],
+    isLoading: savedFiltersQuery.isLoading,
+    saveFilter: saveFilterMutation.mutateAsync,
+    isSaving: saveFilterMutation.isPending,
+    deleteFilter: deleteFilterMutation.mutateAsync,
+  };
+}
