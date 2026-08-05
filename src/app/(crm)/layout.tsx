@@ -36,14 +36,14 @@ function ThemeToggle() {
 
   if (!mounted) {
     return (
-      <div className="w-9 h-9 rounded-lg border border-[#EFE7DD] bg-transparent" />
+      <div className="w-9 h-9" />
     );
   }
 
   return (
     <button
       onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
-      className="w-9 h-9 rounded-lg border border-[#EFE7DD] bg-transparent flex items-center justify-center text-[#7A7A7A] hover:text-[#111111] hover:bg-[#F8F2E8] dark:hover:bg-neutral-800 transition-all cursor-pointer focus:outline-none"
+      className="w-9 h-9 rounded-lg bg-transparent flex items-center justify-center text-[#7A7A7A] hover:text-[#111111] hover:bg-[#F8F2E8]/60 dark:hover:bg-neutral-800 transition-all cursor-pointer focus:outline-none"
       aria-label="Toggle theme"
     >
       {theme === "dark" ? (
@@ -59,8 +59,14 @@ function ProfileDropdown() {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger className="focus:outline-none cursor-pointer">
-        <div className="w-9 h-9 rounded-full bg-[#111111] text-white flex items-center justify-center text-xs font-semibold hover:opacity-90 transition-opacity">
-          JD
+        <div className="flex items-center gap-2.5 hover:opacity-85 transition-opacity">
+          <div className="w-9 h-9 rounded-full bg-[#111111] text-white flex items-center justify-center text-xs font-semibold flex-shrink-0">
+            JD
+          </div>
+          <div className="text-left hidden sm:block">
+            <p className="text-xs font-bold text-[#111111] leading-none">John Doe</p>
+            <p className="text-[10px] text-[#7A7A7A] mt-1.5 leading-none font-medium">Admin</p>
+          </div>
         </div>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-48 bg-white border border-[#EFE7DD] rounded-lg shadow-lg p-1">
