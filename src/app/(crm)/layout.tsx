@@ -1,11 +1,19 @@
+"use client";
+
 import Link from "next/link";
-import { LayoutDashboard, Users, Settings } from "lucide-react";
+import { usePathname } from "next/navigation";
+import { LayoutDashboard, Users } from "lucide-react";
 
 interface DashboardLayoutProps {
   children: React.ReactNode;
 }
 
 export default function DashboardLayout({ children }: DashboardLayoutProps) {
+  const pathname = usePathname();
+
+  const isDashboardActive = pathname === "/";
+  const isCustomersActive = pathname.startsWith("/customers");
+
   return (
     <div className="flex min-h-screen">
       <aside className="w-64 bg-white border-r border-[#EFE7DD] p-6 flex flex-col justify-between">
@@ -22,25 +30,25 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
           <nav className="space-y-1">
             <Link
               href="/"
-              className="flex items-center gap-3 px-3 py-2.5 rounded-[14px] text-sm font-medium text-[#7A7A7A] hover:text-[#111111] hover:bg-[#F8F2E8] transition-all"
+              className={`flex items-center gap-3 px-3 py-2.5 rounded-[14px] text-sm font-medium transition-all ${
+                isDashboardActive
+                  ? "text-[#111111] bg-[#F8F2E8] font-bold"
+                  : "text-[#7A7A7A] hover:text-[#111111] hover:bg-[#F8F2E8]"
+              }`}
             >
-              <LayoutDashboard className="w-5 h-5" />
-              Overview
+              <LayoutDashboard className={`w-5 h-5 ${isDashboardActive ? "text-[#F89B2D]" : ""}`} />
+              Dashboard
             </Link>
             <Link
               href="/customers"
-              className="flex items-center gap-3 px-3 py-2.5 rounded-[14px] text-sm font-medium text-[#111111] bg-[#F8F2E8] transition-all"
+              className={`flex items-center gap-3 px-3 py-2.5 rounded-[14px] text-sm font-medium transition-all ${
+                isCustomersActive
+                  ? "text-[#111111] bg-[#F8F2E8] font-bold"
+                  : "text-[#7A7A7A] hover:text-[#111111] hover:bg-[#F8F2E8]"
+              }`}
             >
-              <Users className="w-5 h-5 text-[#F89B2D]" />
+              <Users className={`w-5 h-5 ${isCustomersActive ? "text-[#F89B2D]" : ""}`} />
               Customers
-            </Link>
-
-            <Link
-              href="/settings"
-              className="flex items-center gap-3 px-3 py-2.5 rounded-[14px] text-sm font-medium text-[#7A7A7A] hover:text-[#111111] hover:bg-[#F8F2E8] transition-all"
-            >
-              <Settings className="w-5 h-5" />
-              Settings
             </Link>
           </nav>
         </div>

@@ -1,4 +1,4 @@
-# Celora - Advanced CRM Dashboard
+# Celora - CRM
 
 Celora is a Customer Relationship Management (CRM) dashboard application built with Next.js App Router, TypeScript, Tailwind CSS, TanStack Query, React Hook Form, and Zod.
 
@@ -115,5 +115,3 @@ To run the production server locally:
 ```bash
 npm run start
 ```
-
---
