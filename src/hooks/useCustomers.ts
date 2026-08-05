@@ -1,6 +1,6 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { customerService, GetCustomersParams } from "../services/customerService";
+import { customerService, GetCustomersParams, GetCustomersResult } from "../services/customerService";
 import { Customer, CustomerStatus, FilterCriteria } from "../types/customer";
 
 export const CUSTOMERS_QUERY_KEY = ["customers"];
@@ -100,9 +100,38 @@ export function useCustomers(params: GetCustomersParams = {}) {
 
   const reorderMutation = useMutation({
     mutationFn: (reorderedIds: string[]) => customerService.reorderCustomers(reorderedIds),
+    onMutate: async (reorderedIds) => {
+      await queryClient.cancelQueries({ queryKey: [...CUSTOMERS_QUERY_KEY, params] });
+
+      const previousData = queryClient.getQueryData<GetCustomersResult>([...CUSTOMERS_QUERY_KEY, params]);
+
+      if (previousData) {
+        const idMap = new Map(reorderedIds.map((id, index) => [id, index]));
+        const optimisticallyReordered = [...previousData.customers].sort((a, b) => {
+          const orderA = idMap.has(a.id) ? idMap.get(a.id)! : a.order;
+          const orderB = idMap.has(b.id) ? idMap.get(b.id)! : b.order;
+          return orderA - orderB;
+        });
+
+        queryClient.setQueryData<GetCustomersResult>([...CUSTOMERS_QUERY_KEY, params], {
+          ...previousData,
+          customers: optimisticallyReordered,
+        });
+      }
+
+      return { previousData };
+    },
+    onError: (err, reorderedIds, context) => {
+      if (context?.previousData) {
+        queryClient.setQueryData([...CUSTOMERS_QUERY_KEY, params], context.previousData);
+      }
+      toast.error("Failed to save reordered list");
+    },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: CUSTOMERS_QUERY_KEY });
       toast.success("Customer order updated");
+    },
+    onSettled: () => {
+      queryClient.invalidateQueries({ queryKey: CUSTOMERS_QUERY_KEY });
     },
   });
 

@@ -77,7 +77,7 @@ export const customerService = {
 
     const availableCompanies = Array.from(new Set(data.map((c) => c.company))).sort();
 
-    const { criteria, page = 1, pageSize = 10, sortBy = "name", sortOrder = "asc" } = params;
+    const { criteria, page = 1, pageSize = 10, sortBy = "order", sortOrder = "asc" } = params;
 
     if (criteria) {
       if (criteria.search?.trim()) {
@@ -119,6 +119,10 @@ export const customerService = {
     }
 
     data.sort((a, b) => {
+      if (sortBy === "order") {
+        return sortOrder === "asc" ? a.order - b.order : b.order - a.order;
+      }
+
       let valA = a[sortBy] || "";
       let valB = b[sortBy] || "";
 

@@ -1,5 +1,7 @@
 "use client";
 
+import { useState, useEffect } from "react";
+
 import {
   DndContext,
   closestCenter,
@@ -19,7 +21,6 @@ import {
 import { CSS } from "@dnd-kit/utilities";
 import {
   GripVertical,
-  ArrowUpDown,
   MoreHorizontal,
   Eye,
   Pencil,
@@ -230,14 +231,21 @@ export function CustomerTable({
     useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates })
   );
 
-  const isAllSelected = customers.length > 0 && selectedIds.length === customers.length;
+  const [orderedCustomers, setOrderedCustomers] = useState<Customer[]>(customers);
+
+  useEffect(() => {
+    setOrderedCustomers(customers);
+  }, [customers]);
+
+  const isAllSelected = orderedCustomers.length > 0 && selectedIds.length === orderedCustomers.length;
 
   const handleDragEnd = (event: DragEndEvent) => {
     const { active, over } = event;
     if (over && active.id !== over.id) {
-      const oldIndex = customers.findIndex((c) => c.id === active.id);
-      const newIndex = customers.findIndex((c) => c.id === over.id);
-      const reordered = arrayMove(customers, oldIndex, newIndex);
+      const oldIndex = orderedCustomers.findIndex((c) => c.id === active.id);
+      const newIndex = orderedCustomers.findIndex((c) => c.id === over.id);
+      const reordered = arrayMove(orderedCustomers, oldIndex, newIndex);
+      setOrderedCustomers(reordered);
       onReorder(reordered.map((c) => c.id));
     }
   };
@@ -268,11 +276,9 @@ export function CustomerTable({
             </button>
           )}
 
-          <Button
+          <button
             onClick={onToggleFilters}
-            variant="outline"
-            size="icon"
-            className="relative text-[#7A7A7A] hover:text-[#111111] hover:bg-[#F8F2E8] border-[#EFE7DD] cursor-pointer"
+            className="relative flex items-center justify-center h-11 w-11 rounded-lg bg-white border border-[#EFE7DD] text-[#111111] hover:bg-[#F8F2E8] transition-all cursor-pointer"
           >
             <Filter className="w-4 h-4" />
             {activeFilterCount > 0 && (
@@ -280,11 +286,11 @@ export function CustomerTable({
                 {activeFilterCount}
               </span>
             )}
-          </Button>
+          </button>
 
           <Button
             onClick={onAddCustomer}
-            className="flex items-center gap-2 px-5 h-11 bg-[#111111] text-white hover:bg-neutral-800 rounded-lg text-sm font-semibold shadow-md transition-all border-none cursor-pointer"
+            className="flex items-center gap-2 px-5 h-11 bg-[#111111] text-white hover:bg-neutral-800 rounded-lg text-sm font-semibold transition-all border-none cursor-pointer"
           >
             <Plus className="w-4 h-4" /> Add Customer
           </Button>
@@ -294,7 +300,7 @@ export function CustomerTable({
       <div className="overflow-x-auto">
         <Table className="w-full text-left border-collapse">
           <TableHeader className="bg-[#F8F2E8]/60 border-b border-[#EFE7DD]">
-            <TableRow>
+            <TableRow className="hover:bg-transparent">
               <TableHead className="p-3 w-10 text-center text-xs font-bold text-[#7A7A7A] uppercase tracking-wider">
                 Move
               </TableHead>
@@ -304,23 +310,11 @@ export function CustomerTable({
                   onCheckedChange={onToggleSelectAll}
                 />
               </TableHead>
-              <TableHead
-                onClick={() => onSortChange("name")}
-                className="p-3 text-xs font-bold text-[#7A7A7A] uppercase tracking-wider cursor-pointer hover:text-[#111111]"
-              >
-                <div className="flex items-center gap-1">
-                  Customer
-                  <ArrowUpDown className="w-3 h-3" />
-                </div>
+              <TableHead className="p-3 text-xs font-bold text-[#7A7A7A] uppercase tracking-wider">
+                Customer
               </TableHead>
-              <TableHead
-                onClick={() => onSortChange("company")}
-                className="p-3 text-xs font-bold text-[#7A7A7A] uppercase tracking-wider cursor-pointer hover:text-[#111111]"
-              >
-                <div className="flex items-center gap-1">
-                  Company
-                  <ArrowUpDown className="w-3 h-3" />
-                </div>
+              <TableHead className="p-3 text-xs font-bold text-[#7A7A7A] uppercase tracking-wider">
+                Company
               </TableHead>
               <TableHead className="p-3 text-xs font-bold text-[#7A7A7A] uppercase tracking-wider">
                 Phone
@@ -328,14 +322,8 @@ export function CustomerTable({
               <TableHead className="p-3 text-xs font-bold text-[#7A7A7A] uppercase tracking-wider">
                 Status
               </TableHead>
-              <TableHead
-                onClick={() => onSortChange("lastContact")}
-                className="p-3 text-xs font-bold text-[#7A7A7A] uppercase tracking-wider cursor-pointer hover:text-[#111111]"
-              >
-                <div className="flex items-center gap-1">
-                  Last Contact
-                  <ArrowUpDown className="w-3 h-3" />
-                </div>
+              <TableHead className="p-3 text-xs font-bold text-[#7A7A7A] uppercase tracking-wider">
+                Last Contact
               </TableHead>
               <TableHead className="p-3 text-right text-xs font-bold text-[#7A7A7A] uppercase tracking-wider">
                 Actions
@@ -372,8 +360,8 @@ export function CustomerTable({
                 </TableCell>
               </TableRow>
             ) : (
-              <SortableContext items={customers.map((c) => c.id)} strategy={verticalListSortingStrategy}>
-                {customers.map((customer) => (
+              <SortableContext items={orderedCustomers.map((c) => c.id)} strategy={verticalListSortingStrategy}>
+                {orderedCustomers.map((customer) => (
                   <SortableRow
                     key={customer.id}
                     customer={customer}

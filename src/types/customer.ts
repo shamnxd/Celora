@@ -37,5 +37,5 @@ export interface SavedFilter {
   order: number;
 }
 
-export type SortField = "name" | "email" | "lastContact" | "company";
+export type SortField = "name" | "email" | "lastContact" | "company" | "order";
 export type SortOrder = "asc" | "desc";
