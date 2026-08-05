@@ -13,8 +13,6 @@ export function BulkActionBar({
 
   return (
     <div className="fixed bottom-4 sm:bottom-6 left-1/2 -translate-x-1/2 z-40 w-[calc(100%-2rem)] max-w-2xl bg-white dark:bg-[#1E1E1E] text-[#111111] dark:text-[#F5F5F5] border border-[#EFE7DD] dark:border-[#2A2A2A] px-3.5 sm:px-5 py-2.5 sm:py-3 rounded-2xl sm:rounded-full shadow-2xl flex items-center justify-between gap-3 sm:gap-4 animate-in slide-in-from-bottom-5 duration-200">
-      
-      {/* Left side actions (Scrollable on small screens) */}
       <div className="flex items-center gap-2.5 overflow-x-auto [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
         <div className="flex items-center gap-2 text-xs font-bold text-[#111111] dark:text-[#F5F5F5] flex-shrink-0">
           <span className="w-5 h-5 rounded-full bg-[#F89B2D] text-white flex items-center justify-center text-[10px] font-bold">
@@ -25,7 +23,6 @@ export function BulkActionBar({
 
         <div className="h-5 w-[1px] bg-[#EFE7DD] dark:bg-[#2A2A2A] flex-shrink-0" />
 
-        {/* Bulk Status Update Buttons */}
         <div className="flex items-center gap-1.5 text-xs flex-shrink-0">
           <span className="text-[#7A7A7A] dark:text-neutral-400 mr-1 text-[11px] font-medium hidden sm:inline">Set status:</span>
           <button
@@ -54,9 +51,7 @@ export function BulkActionBar({
 
       <div className="h-5 w-[1px] bg-[#EFE7DD] dark:bg-[#2A2A2A] flex-shrink-0" />
 
-      {/* Right side actions */}
       <div className="flex items-center gap-2 flex-shrink-0">
-        {/* Delete Action */}
         <button
           onClick={onBulkDelete}
           className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-red-50 dark:bg-red-950/40 text-[#EF4444] hover:bg-[#EF4444] hover:text-white text-xs font-semibold transition-colors border border-red-100 dark:border-red-900/50 cursor-pointer whitespace-nowrap"

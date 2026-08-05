@@ -4,7 +4,6 @@ import { MetricsCardsProps } from "../../types/layout";
 export function MetricsCards({ total, active, inactive, leads, connectedThisWeek = 6 }: MetricsCardsProps) {
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5 sm:gap-4">
-      {/* 1. Total Customers */}
       <div className="p-4 bg-white dark:bg-[#1E1E1E] rounded-xl shadow-[0_4px_20px_rgba(0,0,0,0.03)] border border-[#EFE7DD] dark:border-[#2A2A2A] flex flex-col justify-between">
         <div className="flex items-center justify-between gap-2">
           <span className="text-[11px] font-bold text-[#7A7A7A] dark:text-neutral-400 uppercase tracking-wider truncate">
@@ -22,7 +21,6 @@ export function MetricsCards({ total, active, inactive, leads, connectedThisWeek
         </div>
       </div>
 
-      {/* 2. Active Customers */}
       <div className="p-4 bg-white dark:bg-[#1E1E1E] rounded-xl shadow-[0_4px_20px_rgba(0,0,0,0.03)] border border-[#EFE7DD] dark:border-[#2A2A2A] flex flex-col justify-between">
         <div className="flex items-center justify-between gap-2">
           <span className="text-[11px] font-bold text-[#7A7A7A] dark:text-neutral-400 uppercase tracking-wider truncate">
@@ -40,7 +38,6 @@ export function MetricsCards({ total, active, inactive, leads, connectedThisWeek
         </div>
       </div>
 
-      {/* 3. Active Leads */}
       <div className="p-4 bg-white dark:bg-[#1E1E1E] rounded-xl shadow-[0_4px_20px_rgba(0,0,0,0.03)] border border-[#EFE7DD] dark:border-[#2A2A2A] flex flex-col justify-between">
         <div className="flex items-center justify-between gap-2">
           <span className="text-[11px] font-bold text-[#7A7A7A] dark:text-neutral-400 uppercase tracking-wider truncate">
@@ -56,7 +53,6 @@ export function MetricsCards({ total, active, inactive, leads, connectedThisWeek
         </div>
       </div>
 
-      {/* 4. Connected This Week */}
       <div className="p-4 bg-white dark:bg-[#1E1E1E] rounded-xl shadow-[0_4px_20px_rgba(0,0,0,0.03)] border border-[#EFE7DD] dark:border-[#2A2A2A] flex flex-col justify-between">
         <div className="flex items-center justify-between gap-2">
           <span className="text-[11px] font-bold text-[#7A7A7A] dark:text-neutral-400 uppercase tracking-wider truncate" title="Connected This Week">
@@ -72,7 +68,6 @@ export function MetricsCards({ total, active, inactive, leads, connectedThisWeek
         </div>
       </div>
 
-      {/* 5. Inactive */}
       <div className="p-4 bg-white dark:bg-[#1E1E1E] rounded-xl shadow-[0_4px_20px_rgba(0,0,0,0.03)] border border-[#EFE7DD] dark:border-[#2A2A2A] flex flex-col justify-between">
         <div className="flex items-center justify-between gap-2">
           <span className="text-[11px] font-bold text-[#7A7A7A] dark:text-neutral-400 uppercase tracking-wider truncate">

@@ -34,8 +34,6 @@ export function CustomerViewModal({
   return (
     <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
       <DialogContent className="max-w-4xl w-[calc(100%-2rem)] bg-white dark:bg-[#1E1E1E] text-[#111111] dark:text-[#F5F5F5] rounded-xl shadow-2xl border border-[#EFE7DD] dark:border-[#2A2A2A] flex flex-col md:flex-row max-h-[85vh] sm:max-h-[600px] md:h-[450px] overflow-y-auto md:overflow-hidden p-0 gap-0">
-        
-        {/* Left Column: Details Box */}
         <div className="w-full md:w-5/12 p-4 sm:p-6 border-b md:border-b-0 md:border-r border-[#EFE7DD] dark:border-[#2A2A2A] flex flex-col gap-6 bg-[#F8F2E8]/40 dark:bg-neutral-800/40 overflow-y-auto">
           <div className="flex items-center justify-between">
             <h3 className="text-lg font-bold text-[#111111] dark:text-[#F5F5F5]">Customer Profile</h3>
@@ -47,7 +45,6 @@ export function CustomerViewModal({
             </button>
           </div>
 
-          {/* Profile Card */}
           <div className="flex items-center gap-4">
             {customer.avatar && (
               <Image
@@ -74,7 +71,6 @@ export function CustomerViewModal({
             </div>
           </div>
 
-          {/* Details Box */}
           <div className="p-4 bg-white dark:bg-[#121212] border border-[#EFE7DD] dark:border-[#2A2A2A] rounded-lg space-y-4 text-sm text-[#111111] dark:text-[#F5F5F5]">
             <div className="flex items-center">
               <Mail className="w-4 h-4 text-[#7A7A7A] dark:text-neutral-400 mr-3 flex-shrink-0" />
@@ -95,13 +91,11 @@ export function CustomerViewModal({
           </div>
         </div>
 
-        {/* Right Column: Notes & Activity */}
         <div className="w-full md:w-7/12 p-6 flex flex-col overflow-hidden h-full">
           <div className="flex items-center justify-between border-b border-[#EFE7DD] dark:border-[#2A2A2A] pb-3 mb-4 flex-shrink-0">
             <h3 className="text-lg font-bold text-[#111111] dark:text-[#F5F5F5]">Notes & Activity</h3>
           </div>
 
-          {/* Add Note form */}
           <form onSubmit={handleNoteSubmit} className="space-y-2 mb-4 flex-shrink-0">
             <textarea
               rows={3}
@@ -124,7 +118,6 @@ export function CustomerViewModal({
             </div>
           </form>
 
-          {/* Scrollable Notes List */}
           <div className="flex-1 overflow-y-auto pr-1 space-y-2">
             {customer.notes.length === 0 ? (
               <p className="text-xs text-[#9E9E9E] dark:text-neutral-400 italic text-center py-8">No notes recorded yet.</p>

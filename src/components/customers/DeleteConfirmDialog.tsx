@@ -15,7 +15,6 @@ export function DeleteConfirmDialog({
   return (
     <AlertDialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
       <AlertDialogContent className="max-w-md w-[calc(100%-2rem)] rounded-2xl bg-white dark:bg-[#1E1E1E] border border-[#EFE7DD] dark:border-[#2A2A2A] p-4 sm:p-6 shadow-2xl space-y-4">
-        {/* Horizontal Header: Icon on Left, Text on Right */}
         <div className="flex items-start gap-4 text-left">
           <div className="w-10 h-10 rounded-full bg-red-50 dark:bg-red-950/60 text-[#EF4444] border border-red-100 dark:border-red-900/40 flex items-center justify-center flex-shrink-0 mt-0.5">
             <AlertTriangle className="w-5 h-5" />
@@ -30,7 +29,6 @@ export function DeleteConfirmDialog({
           </div>
         </div>
 
-        {/* Right-Aligned Action Buttons */}
         <div className="flex items-center justify-end gap-2.5 pt-2">
           <AlertDialogCancel
             onClick={onClose}

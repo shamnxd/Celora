@@ -21,7 +21,6 @@ export function CustomerCardItem({
         isSelected ? "bg-[#FFF5EB]/60 dark:bg-neutral-800/90 border-[#F89B2D]" : ""
       }`}
     >
-      {/* Top Bar: Checkbox + Name & Company + Actions */}
       <div className="flex items-start justify-between gap-2.5">
         <div className="flex items-center gap-2.5">
           <Checkbox
@@ -75,7 +74,6 @@ export function CustomerCardItem({
         </DropdownMenu>
       </div>
 
-      {/* Details Row: Email, Phone, Status, Date */}
       <div className="pt-2 border-t border-[#EFE7DD]/60 dark:border-[#2A2A2A]/60 grid grid-cols-2 gap-2 text-[11px]">
         <div>
           <span className="text-[9px] text-[#7A7A7A] dark:text-neutral-500 uppercase font-bold block">Email</span>

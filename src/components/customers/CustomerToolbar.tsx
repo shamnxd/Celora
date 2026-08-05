@@ -25,7 +25,6 @@ export function CustomerToolbar({
 }: CustomerToolbarProps) {
   return (
     <>
-      {/* Mobile-Only Top Search & Filter Bar (< md) */}
       <div className="md:hidden p-4 border-b border-[#EFE7DD] dark:border-[#2A2A2A] space-y-3 bg-white dark:bg-[#1E1E1E]">
         <div className="flex items-center gap-2 w-full">
           <SearchBox value={search} onChange={onSearchChange} size="sm" />
@@ -54,7 +53,6 @@ export function CustomerToolbar({
         </div>
       </div>
 
-      {/* Desktop-Only Search & Filter Trigger Bar (>= md) */}
       <div className="hidden md:flex p-4 border-b border-[#EFE7DD] dark:border-[#2A2A2A] items-center justify-between gap-3 bg-white dark:bg-[#1E1E1E]">
         <div className="flex items-center gap-2.5 w-auto">
           <SearchBox value={search} onChange={onSearchChange} size="md" />
