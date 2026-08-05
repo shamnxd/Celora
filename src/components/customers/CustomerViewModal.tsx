@@ -2,20 +2,9 @@
 
 import { useState } from "react";
 import { Mail, Phone, Building2, Calendar, Pencil, Plus, Clock } from "lucide-react";
-import { Customer } from "../../types/customer";
-import {
-  Dialog,
-  DialogContent,
-} from "../ui/dialog";
+import { Dialog, DialogContent } from "../ui/dialog";
 import { Button } from "../ui/button";
-
-interface CustomerViewModalProps {
-  customer: Customer | null;
-  isOpen: boolean;
-  onClose: () => void;
-  onEdit: (customer: Customer) => void;
-  onAddNote: (customerId: string, text: string) => Promise<void>;
-}
+import { CustomerViewModalProps } from "../../types/modal";
 
 export function CustomerViewModal({
   customer,

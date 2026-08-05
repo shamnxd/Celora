@@ -1,15 +1,7 @@
 "use client";
 
 import { Trash2, UserCheck, UserMinus, PhoneCall, X } from "lucide-react";
-import { CustomerStatus } from "../../types/customer";
-
-interface BulkActionBarProps {
-  selectedCount: number;
-  onClearSelection: () => void;
-  onBulkStatusChange: (status: CustomerStatus) => void;
-  onBulkDelete: () => void;
-  onExportSelected?: () => void;
-}
+import { BulkActionBarProps } from "../../types/modal";
 
 export function BulkActionBar({
   selectedCount,

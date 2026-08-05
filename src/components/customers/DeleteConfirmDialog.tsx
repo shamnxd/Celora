@@ -1,23 +1,8 @@
 "use client";
 
 import { AlertTriangle, Loader2 } from "lucide-react";
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogTitle,
-} from "../ui/alert-dialog";
-
-interface DeleteConfirmDialogProps {
-  isOpen: boolean;
-  onClose: () => void;
-  onConfirm: () => Promise<void>;
-  title?: string;
-  description?: string;
-  isDeleting: boolean;
-}
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogTitle } from "../ui/alert-dialog";
+import { DeleteConfirmDialogProps } from "../../types/modal";
 
 export function DeleteConfirmDialog({
   isOpen,

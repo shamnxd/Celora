@@ -1,24 +1,10 @@
 "use client";
 
 import { MoreHorizontal, Eye, Pencil, Trash2 } from "lucide-react";
-import { Customer } from "../../types/customer";
 import { Checkbox } from "../ui/checkbox";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "../ui/dropdown-menu";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "../ui/dropdown-menu";
 import { getStatusBadgeStyles } from "../../lib/badge-styles";
-
-interface CustomerCardItemProps {
-  customer: Customer;
-  isSelected: boolean;
-  onToggleSelect: (id: string) => void;
-  onViewDetails: (customer: Customer) => void;
-  onEdit: (customer: Customer) => void;
-  onDelete: (customer: Customer) => void;
-}
+import { CustomerCardItemProps } from "../../types/table";
 
 export function CustomerCardItem({
   customer,

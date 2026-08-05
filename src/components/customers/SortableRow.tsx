@@ -2,35 +2,12 @@
 
 import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
-import {
-  GripVertical,
-  MoreHorizontal,
-  Eye,
-  Pencil,
-  Trash2,
-  UserCheck,
-  PhoneCall,
-  UserMinus,
-} from "lucide-react";
-import { Customer } from "../../types/customer";
+import { GripVertical, MoreHorizontal, Eye, Pencil, Trash2, UserCheck, PhoneCall, UserMinus } from "lucide-react";
 import { TableCell, TableRow } from "../ui/table";
 import { Checkbox } from "../ui/checkbox";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "../ui/dropdown-menu";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "../ui/dropdown-menu";
 import { getStatusBadgeStyles } from "../../lib/badge-styles";
-
-interface SortableRowProps {
-  customer: Customer;
-  isSelected: boolean;
-  onToggleSelect: (id: string) => void;
-  onViewDetails: (customer: Customer) => void;
-  onEdit: (customer: Customer) => void;
-  onDelete: (customer: Customer) => void;
-}
+import { SortableRowProps } from "../../types/table";
 
 export function SortableRow({
   customer,

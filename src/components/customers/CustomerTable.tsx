@@ -1,48 +1,12 @@
 "use client";
 
 import { useState, useEffect } from "react";
-
-import {
-  DndContext,
-  closestCenter,
-  KeyboardSensor,
-  PointerSensor,
-  useSensor,
-  useSensors,
-  DragEndEvent,
-} from "@dnd-kit/core";
-import {
-  arrayMove,
-  SortableContext,
-  sortableKeyboardCoordinates,
-  verticalListSortingStrategy,
-} from "@dnd-kit/sortable";
-import {
-  MoreHorizontal,
-  ChevronLeft,
-  ChevronRight,
-  ChevronDown,
-  Search,
-  Filter,
-  X,
-  Plus,
-  Check,
-} from "lucide-react";
-import { Customer, SortField, SortOrder, FilterCriteria } from "../../types/customer";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "../ui/table";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "../ui/dropdown-menu";
+import { DndContext, closestCenter, KeyboardSensor, PointerSensor, useSensor, useSensors, DragEndEvent } from "@dnd-kit/core";
+import { arrayMove, SortableContext, sortableKeyboardCoordinates, verticalListSortingStrategy } from "@dnd-kit/sortable";
+import { ChevronLeft, ChevronRight, ChevronDown, Search, Filter, X, Plus, Check } from "lucide-react";
+import { Customer } from "../../types/customer";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "../ui/table";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "../ui/dropdown-menu";
 import { Popover, PopoverContent, PopoverTrigger } from "../ui/popover";
 import { Skeleton } from "../ui/skeleton";
 import { Input } from "../ui/input";
@@ -51,65 +15,20 @@ import { Checkbox } from "../ui/checkbox";
 import { SortableRow } from "./SortableRow";
 import { CustomerCardItem } from "./CustomerCardItem";
 
-interface CustomerTableProps {
-  customers: Customer[];
-  totalCount: number;
-  currentPage: number;
-  pageSize: number;
-  totalPages: number;
-  onPageChange: (page: number) => void;
-  onPageSizeChange: (size: number) => void;
-  sortBy: SortField;
-  sortOrder: SortOrder;
-  onSortChange: (field: SortField) => void;
-  selectedIds: string[];
-  onToggleSelectAll: () => void;
-  onToggleSelect: (id: string) => void;
-  onViewDetails: (customer: Customer) => void;
-  onEdit: (customer: Customer) => void;
-  onDelete: (customer: Customer) => void;
-  onReorder: (reorderedIds: string[]) => void;
-  isLoading: boolean;
-  search: string;
-  onSearchChange: (value: string) => void;
-  onToggleFilters: () => void;
-  activeFilterCount: number;
-  onResetFilters: () => void;
-  onAddCustomer: () => void;
-  criteria: FilterCriteria;
-  onCriteriaChange: (newCriteria: FilterCriteria) => void;
-  availableCompanies: string[];
-}
+import { CustomerTableProps } from "../../types/table";
 
 export function CustomerTable({
   customers,
-  totalCount,
-  currentPage,
-  pageSize,
-  totalPages,
-  onPageChange,
-  onPageSizeChange,
-  sortBy,
-  sortOrder,
-  onSortChange,
-  selectedIds,
-  onToggleSelectAll,
-  onToggleSelect,
-  onViewDetails,
-  onEdit,
-  onDelete,
-  onReorder,
   isLoading,
-  search,
-  onSearchChange,
-  onToggleFilters,
-  activeFilterCount,
-  onResetFilters,
-  onAddCustomer,
-  criteria,
-  onCriteriaChange,
-  availableCompanies,
+  pagination,
+  filters,
+  selection,
+  actions,
 }: CustomerTableProps) {
+  const { currentPage, pageSize, totalPages, totalCount, onPageChange, onPageSizeChange } = pagination;
+  const { search, onSearchChange, activeFilterCount, onToggleFilters, onResetFilters, criteria, onCriteriaChange, availableCompanies } = filters;
+  const { selectedIds, onToggleSelectAll, onToggleSelect } = selection;
+  const { onViewDetails, onEdit, onDelete, onReorder, onAddCustomer } = actions;
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 5 } }),
     useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates })

@@ -1,12 +1,5 @@
 import { Users, UserCheck, UserMinus, PhoneCall, TrendingUp, CalendarCheck } from "lucide-react";
-
-interface MetricsCardsProps {
-  total: number;
-  active: number;
-  inactive: number;
-  leads: number;
-  connectedThisWeek?: number;
-}
+import { MetricsCardsProps } from "../../types/layout";
 
 export function MetricsCards({ total, active, inactive, leads, connectedThisWeek = 6 }: MetricsCardsProps) {
   return (

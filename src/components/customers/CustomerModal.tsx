@@ -36,16 +36,7 @@ const customerSchema = z.object({
   notes: z.string().optional(),
 });
 
-export type CustomerFormValues = z.infer<typeof customerSchema>;
-
-interface CustomerModalProps {
-  isOpen: boolean;
-  onClose: () => void;
-  onSubmit: (values: CustomerFormValues) => Promise<void>;
-  customer?: Customer | null;
-  mode: "add" | "edit";
-  isSubmitting: boolean;
-}
+import { CustomerFormValues, CustomerModalProps } from "../../types/modal";
 
 export function CustomerModal({
   isOpen,

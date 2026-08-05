@@ -1,42 +1,15 @@
 "use client";
 
 import { useState } from "react";
-import {
-  X,
-  RotateCcw,
-  SlidersHorizontal,
-  Save,
-  Tag,
-  Phone,
-  Mail,
-  Calendar as CalendarIcon,
-  Check,
-  Trash2,
-} from "lucide-react";
-import { FilterCriteria, CustomerStatus, SavedFilter } from "../../types/customer";
+import { X, RotateCcw, SlidersHorizontal, Save, Tag, Phone, Mail, Calendar as CalendarIcon, Check, Trash2 } from "lucide-react";
+import { FilterCriteria, CustomerStatus } from "../../types/customer";
 import { Checkbox } from "../ui/checkbox";
 import { Input } from "../ui/input";
 import { Button } from "../ui/button";
-import {
-  Sheet,
-  SheetContent,
-  SheetHeader,
-  SheetTitle,
-} from "../ui/sheet";
+import { Sheet, SheetContent, SheetHeader, SheetTitle } from "../ui/sheet";
 import { Popover, PopoverContent, PopoverTrigger } from "../ui/popover";
 import { Calendar } from "../ui/calendar";
-
-interface FilterSidebarProps {
-  isOpen: boolean;
-  onClose: () => void;
-  criteria: FilterCriteria;
-  onApply: (newCriteria: FilterCriteria) => void;
-  availableCompanies: string[];
-  savedFilters: SavedFilter[];
-  onSaveFilter?: (name: string, criteria: FilterCriteria) => void;
-  onApplySavedFilter: (savedFilter: SavedFilter) => void;
-  onDeleteSavedFilter: (savedFilterId: string) => void;
-}
+import { FilterSidebarProps } from "../../types/modal";
 
 const STATUS_OPTIONS: { label: string; value: CustomerStatus }[] = [
   { label: "Active Customers", value: "active" },
