@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { MoreHorizontal, Eye, Pencil, Trash2 } from "lucide-react";
 import { Checkbox } from "../ui/checkbox";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "../ui/dropdown-menu";
@@ -27,11 +28,15 @@ export function CustomerCardItem({
             checked={isSelected}
             onCheckedChange={() => onToggleSelect(customer.id)}
           />
-          <img
-            src={customer.avatar}
-            alt={customer.name}
-            className="w-8 h-8 rounded-full object-cover border border-[#EFE7DD] dark:border-[#2A2A2A] flex-shrink-0"
-          />
+          {customer.avatar && (
+            <Image
+              src={customer.avatar}
+              alt={customer.name}
+              width={32}
+              height={32}
+              className="w-8 h-8 rounded-full object-cover border border-[#EFE7DD] dark:border-[#2A2A2A] flex-shrink-0"
+            />
+          )}
           <div>
             <h4
               onClick={() => onViewDetails(customer)}

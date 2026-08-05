@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { GripVertical, MoreHorizontal, Eye, Pencil, Trash2, UserCheck, PhoneCall, UserMinus } from "lucide-react";
@@ -52,11 +53,15 @@ export function SortableRow({
       </TableCell>
       <TableCell className="p-3">
         <div className="flex items-center gap-3">
-          <img
-            src={customer.avatar}
-            alt={customer.name}
-            className="w-9 h-9 rounded-full object-cover border border-[#EFE7DD] dark:border-[#2A2A2A]"
-          />
+          {customer.avatar && (
+            <Image
+              src={customer.avatar}
+              alt={customer.name}
+              width={36}
+              height={36}
+              className="w-9 h-9 rounded-full object-cover border border-[#EFE7DD] dark:border-[#2A2A2A]"
+            />
+          )}
           <div>
             <p
               className="font-semibold text-sm text-[#111111] dark:text-[#F5F5F5] hover:text-[#F89B2D] cursor-pointer"

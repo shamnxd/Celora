@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useState } from "react";
 import { Mail, Phone, Building2, Calendar, Pencil, Plus, Clock } from "lucide-react";
 import { Dialog, DialogContent } from "../ui/dialog";
@@ -48,11 +49,15 @@ export function CustomerViewModal({
 
           {/* Profile Card */}
           <div className="flex items-center gap-4">
-            <img
-              src={customer.avatar}
-              alt={customer.name}
-              className="w-16 h-16 rounded-full object-cover border-2 border-[#EFE7DD] dark:border-[#2A2A2A]"
-            />
+            {customer.avatar && (
+              <Image
+                src={customer.avatar}
+                alt={customer.name}
+                width={64}
+                height={64}
+                className="w-16 h-16 rounded-full object-cover border-2 border-[#EFE7DD] dark:border-[#2A2A2A]"
+              />
+            )}
             <div>
               <h4 className="text-xl font-bold text-[#111111] dark:text-[#F5F5F5]">{customer.name}</h4>
               <span
