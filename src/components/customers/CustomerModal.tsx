@@ -1,11 +1,11 @@
 "use client";
 
 import { useEffect } from "react";
+import { format } from "date-fns";
 import { useForm, Controller } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { Loader2, Calendar as CalendarIcon } from "lucide-react";
-import { Customer } from "../../types/customer";
 import { Input } from "../ui/input";
 import { Label } from "../ui/label";
 import { Button } from "../ui/button";
@@ -213,9 +213,9 @@ export function CustomerModal({
                     <PopoverContent className="w-auto p-0 bg-white dark:bg-[#1E1E1E] border border-[#EFE7DD] dark:border-[#2A2A2A] text-[#111111] dark:text-[#F5F5F5] rounded-lg shadow-xl" align="start">
                       <Calendar
                         mode="single"
-                        selected={field.value ? new Date(field.value) : undefined}
+                        selected={field.value ? new Date(field.value + "T00:00:00") : undefined}
                         onSelect={(date) =>
-                          field.onChange(date ? date.toISOString().split("T")[0] : "")
+                          field.onChange(date ? format(date, "yyyy-MM-dd") : "")
                         }
                         className="rounded-md"
                       />

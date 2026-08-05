@@ -15,7 +15,7 @@ import { toast } from "sonner";
 
 export default function CustomersPage() {
   const ui = useCustomerUI();
-  const { exportAll, exportSelected } = useCustomerExport();
+  const { exportAll } = useCustomerExport();
 
   const {
     data,
@@ -36,7 +36,6 @@ export default function CustomersPage() {
     page: ui.page,
     pageSize: ui.pageSize,
     sortBy: ui.sortBy,
-    sortOrder: ui.sortOrder,
   });
 
   const { savedFilters, saveFilter, deleteFilter } = useSavedFilters();
@@ -93,12 +92,14 @@ export default function CustomersPage() {
         </div>
 
         <div className="flex items-center gap-2.5 w-full sm:w-auto justify-between sm:justify-start">
-          <button
-            onClick={() => exportAll(ui.queryCriteria, ui.sortBy, ui.sortOrder)}
-            className="flex items-center justify-center gap-1.5 h-9 sm:h-11 px-3 sm:px-4 bg-white dark:bg-[#1E1E1E] border border-[#EFE7DD] dark:border-[#2A2A2A] text-[#111111] dark:text-[#F5F5F5] hover:bg-[#F8F2E8] dark:hover:bg-neutral-800 rounded-lg text-xs sm:text-sm font-semibold transition-all cursor-pointer flex-1 sm:flex-none"
-          >
-            <Download className="w-3.5 h-3.5 sm:w-4 sm:h-4" /> Export Excel
-          </button>
+          {(ui.activeFilterCount > 0 || ui.search.trim()) && (
+            <button
+              onClick={() => exportAll(ui.queryCriteria, ui.sortBy)}
+              className="flex items-center justify-center gap-1.5 h-9 sm:h-11 px-3 sm:px-4 bg-white dark:bg-[#1E1E1E] border border-[#EFE7DD] dark:border-[#2A2A2A] text-[#111111] dark:text-[#F5F5F5] hover:bg-[#F8F2E8] dark:hover:bg-neutral-800 rounded-lg text-xs sm:text-sm font-semibold transition-all cursor-pointer flex-1 sm:flex-none"
+            >
+              <Download className="w-3.5 h-3.5 sm:w-4 sm:h-4" /> Export Excel
+            </button>
+          )}
           <button
             onClick={ui.openAddCustomer}
             className="flex md:hidden items-center justify-center gap-1.5 px-3 h-9 bg-[#111111] dark:bg-[#F5F5F5] text-white dark:text-[#111111] hover:bg-neutral-800 dark:hover:bg-neutral-200 rounded-lg text-xs font-semibold transition-all border-none flex-1"
@@ -170,35 +171,39 @@ export default function CustomersPage() {
           }
         }}
         onBulkDelete={ui.openBulkDelete}
-        onExportSelected={() =>
-          exportSelected(customers.filter((c) => ui.selectedIds.includes(c.id)))
-        }
       />
 
-      {/* Separate View Customer Modal */}
-      <CustomerViewModal
-        customer={ui.selectedCustomer}
-        isOpen={ui.activeModal === "view"}
-        onClose={ui.closeModal}
-        onEdit={ui.openEditCustomer}
-        onAddNote={async (customerId, text) => {
-          try {
-            await addNote({ customerId, text });
-          } catch {
-            toast.error("Failed to add note");
-          }
-        }}
-      />
+      {/* Separate View Customer Modal & Forms */}
+      {(() => {
+        const activeCustomer = customers.find((c) => c.id === ui.selectedCustomer?.id) || ui.selectedCustomer;
+        return (
+          <>
+            <CustomerViewModal
+              customer={activeCustomer}
+              isOpen={ui.activeModal === "view"}
+              onClose={ui.closeModal}
+              onEdit={ui.openEditCustomer}
+              onAddNote={async (customerId, text) => {
+                try {
+                  await addNote({ customerId, text });
+                } catch {
+                  toast.error("Failed to add note");
+                }
+              }}
+            />
 
-      {/* Add / Edit Customer Form Dialog */}
-      <CustomerModal
-        isOpen={ui.activeModal === "add" || ui.activeModal === "edit"}
-        onClose={ui.closeModal}
-        onSubmit={handleFormModalSubmit}
-        mode={ui.activeModal === "edit" ? "edit" : "add"}
-        customer={ui.selectedCustomer}
-        isSubmitting={isCreating || isUpdating}
-      />
+            {/* Add / Edit Customer Form Dialog */}
+            <CustomerModal
+              isOpen={ui.activeModal === "add" || ui.activeModal === "edit"}
+              onClose={ui.closeModal}
+              onSubmit={handleFormModalSubmit}
+              mode={ui.activeModal === "edit" ? "edit" : "add"}
+              customer={activeCustomer}
+              isSubmitting={isCreating || isUpdating}
+            />
+          </>
+        );
+      })()}
 
       {/* Confirm Single Delete Modal */}
       <DeleteConfirmDialog

@@ -1,7 +1,7 @@
 "use client";
 
 import { useReducer, useMemo, useCallback } from "react";
-import { Customer, FilterCriteria, SortField, SortOrder } from "../types/customer";
+import { Customer, FilterCriteria, SortField } from "../types/customer";
 import { useKeyboardShortcut } from "./useKeyboardShortcut";
 import { useDebounce } from "./useDebounce";
 
@@ -23,7 +23,6 @@ export interface CustomerUIState {
   page: number;
   pageSize: number;
   sortBy: SortField;
-  sortOrder: SortOrder;
   selectedIds: string[];
   filterSidebarOpen: boolean;
   activeModal: UIModalMode;
@@ -31,19 +30,10 @@ export interface CustomerUIState {
 }
 
 type UIAction =
-  | { type: "SET_SEARCH"; payload: string }
-  | { type: "SET_CRITERIA"; payload: FilterCriteria }
-  | { type: "RESET_FILTERS" }
-  | { type: "SET_PAGE"; payload: number }
-  | { type: "SET_PAGE_SIZE"; payload: number }
-  | { type: "SET_SORT"; payload: SortField }
+  | { type: "UPDATE"; payload: Partial<CustomerUIState> }
   | { type: "TOGGLE_SELECT"; payload: string }
   | { type: "TOGGLE_SELECT_ALL"; payload: Customer[] }
-  | { type: "CLEAR_SELECTION" }
-  | { type: "TOGGLE_FILTERS" }
-  | { type: "CLOSE_FILTERS" }
-  | { type: "OPEN_MODAL"; modal: UIModalMode; customer?: Customer | null }
-  | { type: "CLOSE_MODAL" };
+  | { type: "CLEAR_SELECTION" };
 
 const initialState: CustomerUIState = {
   criteria: DEFAULT_CRITERIA,
@@ -51,7 +41,6 @@ const initialState: CustomerUIState = {
   page: 1,
   pageSize: 10,
   sortBy: "order",
-  sortOrder: "asc",
   selectedIds: [],
   filterSidebarOpen: false,
   activeModal: null,
@@ -60,39 +49,8 @@ const initialState: CustomerUIState = {
 
 function customerUIReducer(state: CustomerUIState, action: UIAction): CustomerUIState {
   switch (action.type) {
-    case "SET_SEARCH":
-      return { ...state, search: action.payload, page: 1 };
-
-    case "SET_CRITERIA":
-      return {
-        ...state,
-        criteria: action.payload,
-        search: action.payload.search || "",
-        page: 1,
-      };
-
-    case "RESET_FILTERS":
-      return {
-        ...state,
-        criteria: DEFAULT_CRITERIA,
-        search: "",
-        page: 1,
-      };
-
-    case "SET_PAGE":
-      return { ...state, page: action.payload };
-
-    case "SET_PAGE_SIZE":
-      return { ...state, pageSize: action.payload, page: 1 };
-
-    case "SET_SORT": {
-      const isSameField = state.sortBy === action.payload;
-      return {
-        ...state,
-        sortBy: action.payload,
-        sortOrder: isSameField ? (state.sortOrder === "asc" ? "desc" : "asc") : "asc",
-      };
-    }
+    case "UPDATE":
+      return { ...state, ...action.payload };
 
     case "TOGGLE_SELECT": {
       const exists = state.selectedIds.includes(action.payload);
@@ -105,37 +63,13 @@ function customerUIReducer(state: CustomerUIState, action: UIAction): CustomerUI
     }
 
     case "TOGGLE_SELECT_ALL": {
-      const customers = action.payload;
       const allSelected =
-        customers.length > 0 && customers.every((c) => state.selectedIds.includes(c.id));
-      return {
-        ...state,
-        selectedIds: allSelected ? [] : customers.map((c) => c.id),
-      };
+        action.payload.length > 0 && action.payload.every((c) => state.selectedIds.includes(c.id));
+      return { ...state, selectedIds: allSelected ? [] : action.payload.map((c) => c.id) };
     }
 
     case "CLEAR_SELECTION":
       return { ...state, selectedIds: [] };
-
-    case "TOGGLE_FILTERS":
-      return { ...state, filterSidebarOpen: !state.filterSidebarOpen };
-
-    case "CLOSE_FILTERS":
-      return { ...state, filterSidebarOpen: false };
-
-    case "OPEN_MODAL":
-      return {
-        ...state,
-        activeModal: action.modal,
-        selectedCustomer: action.customer ?? null,
-      };
-
-    case "CLOSE_MODAL":
-      return {
-        ...state,
-        activeModal: null,
-        selectedCustomer: null,
-      };
 
     default:
       return state;
@@ -146,10 +80,10 @@ export function useCustomerUI() {
   const [state, dispatch] = useReducer(customerUIReducer, initialState);
   const debouncedSearch = useDebounce(state.search, 300);
 
-  const toggleFilters = useCallback(() => {
-    dispatch({ type: "TOGGLE_FILTERS" });
-  }, []);
-
+  const toggleFilters = useCallback(
+    () => dispatch({ type: "UPDATE", payload: { filterSidebarOpen: !state.filterSidebarOpen } }),
+    [state.filterSidebarOpen]
+  );
   useKeyboardShortcut("k", toggleFilters);
 
   const activeFilterCount = useMemo(
@@ -167,73 +101,36 @@ export function useCustomerUI() {
     [state.criteria, debouncedSearch]
   );
 
-  const uiCriteria = useMemo(
-    () => ({ ...state.criteria, search: state.search }),
-    [state.criteria, state.search]
-  );
-
-  // Expose clean action methods
-  const openAddCustomer = () => dispatch({ type: "OPEN_MODAL", modal: "add" });
-  const openEditCustomer = (customer: Customer) =>
-    dispatch({ type: "OPEN_MODAL", modal: "edit", customer });
-  const openViewCustomer = (customer: Customer) =>
-    dispatch({ type: "OPEN_MODAL", modal: "view", customer });
-  const openSingleDelete = (customer: Customer) =>
-    dispatch({ type: "OPEN_MODAL", modal: "delete", customer });
-  const openBulkDelete = () => dispatch({ type: "OPEN_MODAL", modal: "bulkDelete" });
-  const closeModal = () => dispatch({ type: "CLOSE_MODAL" });
-
-  const closeFilters = () => dispatch({ type: "CLOSE_FILTERS" });
-  const resetFilters = () => dispatch({ type: "RESET_FILTERS" });
-  const applyCriteria = (newCriteria: FilterCriteria) =>
-    dispatch({ type: "SET_CRITERIA", payload: newCriteria });
-  const updateSearch = (newSearch: string) =>
-    dispatch({ type: "SET_SEARCH", payload: newSearch });
-  const updatePage = (newPage: number) =>
-    dispatch({ type: "SET_PAGE", payload: newPage });
-  const updatePageSize = (newSize: number) =>
-    dispatch({ type: "SET_PAGE_SIZE", payload: newSize });
-  const handleSortChange = (field: SortField) =>
-    dispatch({ type: "SET_SORT", payload: field });
-  const handleToggleSelectAll = (customers: Customer[]) =>
-    dispatch({ type: "TOGGLE_SELECT_ALL", payload: customers });
-  const handleToggleSelect = (id: string) =>
-    dispatch({ type: "TOGGLE_SELECT", payload: id });
-  const clearSelection = () => dispatch({ type: "CLEAR_SELECTION" });
-
   return {
-    // State values
     queryCriteria,
-    uiCriteria,
+    uiCriteria: { ...state.criteria, search: state.search },
     search: state.search,
     criteria: state.criteria,
     page: state.page,
     pageSize: state.pageSize,
     sortBy: state.sortBy,
-    sortOrder: state.sortOrder,
     selectedIds: state.selectedIds,
     filterSidebarOpen: state.filterSidebarOpen,
     activeModal: state.activeModal,
     selectedCustomer: state.selectedCustomer,
     activeFilterCount,
 
-    // Actions
-    openAddCustomer,
-    openEditCustomer,
-    openViewCustomer,
-    openSingleDelete,
-    openBulkDelete,
-    closeModal,
+    openAddCustomer: () => dispatch({ type: "UPDATE", payload: { activeModal: "add", selectedCustomer: null } }),
+    openEditCustomer: (customer: Customer) => dispatch({ type: "UPDATE", payload: { activeModal: "edit", selectedCustomer: customer } }),
+    openViewCustomer: (customer: Customer) => dispatch({ type: "UPDATE", payload: { activeModal: "view", selectedCustomer: customer } }),
+    openSingleDelete: (customer: Customer) => dispatch({ type: "UPDATE", payload: { activeModal: "delete", selectedCustomer: customer } }),
+    openBulkDelete: () => dispatch({ type: "UPDATE", payload: { activeModal: "bulkDelete", selectedCustomer: null } }),
+    closeModal: () => dispatch({ type: "UPDATE", payload: { activeModal: null, selectedCustomer: null } }),
     toggleFilters,
-    closeFilters,
-    resetFilters,
-    applyCriteria,
-    updateSearch,
-    updatePage,
-    updatePageSize,
-    handleSortChange,
-    handleToggleSelectAll,
-    handleToggleSelect,
-    clearSelection,
+    closeFilters: () => dispatch({ type: "UPDATE", payload: { filterSidebarOpen: false } }),
+    resetFilters: () => dispatch({ type: "UPDATE", payload: { criteria: DEFAULT_CRITERIA, search: "", page: 1 } }),
+    applyCriteria: (c: FilterCriteria) => dispatch({ type: "UPDATE", payload: { criteria: c, search: c.search || "", page: 1 } }),
+    updateSearch: (s: string) => dispatch({ type: "UPDATE", payload: { search: s, page: 1 } }),
+    updatePage: (p: number) => dispatch({ type: "UPDATE", payload: { page: p } }),
+    updatePageSize: (s: number) => dispatch({ type: "UPDATE", payload: { pageSize: s, page: 1 } }),
+    handleSortChange: (f: SortField) => dispatch({ type: "UPDATE", payload: { sortBy: f, page: 1 } }),
+    handleToggleSelectAll: (customers: Customer[]) => dispatch({ type: "TOGGLE_SELECT_ALL", payload: customers }),
+    handleToggleSelect: (id: string) => dispatch({ type: "TOGGLE_SELECT", payload: id }),
+    clearSelection: () => dispatch({ type: "CLEAR_SELECTION" }),
   };
 }

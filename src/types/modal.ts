@@ -41,7 +41,6 @@ export interface BulkActionBarProps {
   onClearSelection: () => void;
   onBulkStatusChange: (status: CustomerStatus) => Promise<void>;
   onBulkDelete: () => void;
-  onExportSelected: () => void;
 }
 
 export interface FilterSidebarProps {

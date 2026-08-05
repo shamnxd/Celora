@@ -1,6 +1,8 @@
 import {
   Customer,
   CustomerStatus,
+  CreateCustomerPayload,
+  UpdateCustomerPayload,
   FilterCriteria,
   SavedFilter,
   SortField,
@@ -8,52 +10,37 @@ import {
 } from "../types/customer";
 import { INITIAL_CUSTOMERS, INITIAL_SAVED_FILTERS } from "../data/mockCustomers";
 
-const CUSTOMERS_STORAGE_KEY = "celora_customers_db";
-const FILTERS_STORAGE_KEY = "celora_saved_filters_db";
+const CUSTOMERS_KEY = "celora_customers_db";
+const FILTERS_KEY = "celora_saved_filters_db";
 
 function delay(ms: number = 200) {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
-function getStoredCustomers(): Customer[] {
-  if (typeof window === "undefined") return INITIAL_CUSTOMERS;
-  const stored = localStorage.getItem(CUSTOMERS_STORAGE_KEY);
-  if (!stored) {
-    localStorage.setItem(CUSTOMERS_STORAGE_KEY, JSON.stringify(INITIAL_CUSTOMERS));
-    return INITIAL_CUSTOMERS;
+function getStored<T>(key: string, fallback: T[]): T[] {
+  if (typeof window === "undefined") return fallback;
+  const raw = localStorage.getItem(key);
+  if (!raw) {
+    localStorage.setItem(key, JSON.stringify(fallback));
+    return fallback;
   }
   try {
-    return JSON.parse(stored);
+    return JSON.parse(raw) as T[];
   } catch {
-    return INITIAL_CUSTOMERS;
+    return fallback;
   }
 }
 
-function setStoredCustomers(customers: Customer[]): void {
+function setStored<T>(key: string, value: T[]): void {
   if (typeof window !== "undefined") {
-    localStorage.setItem(CUSTOMERS_STORAGE_KEY, JSON.stringify(customers));
+    localStorage.setItem(key, JSON.stringify(value));
   }
 }
 
-function getStoredFilters(): SavedFilter[] {
-  if (typeof window === "undefined") return INITIAL_SAVED_FILTERS;
-  const stored = localStorage.getItem(FILTERS_STORAGE_KEY);
-  if (!stored) {
-    localStorage.setItem(FILTERS_STORAGE_KEY, JSON.stringify(INITIAL_SAVED_FILTERS));
-    return INITIAL_SAVED_FILTERS;
-  }
-  try {
-    return JSON.parse(stored);
-  } catch {
-    return INITIAL_SAVED_FILTERS;
-  }
-}
-
-function setStoredFilters(filters: SavedFilter[]): void {
-  if (typeof window !== "undefined") {
-    localStorage.setItem(FILTERS_STORAGE_KEY, JSON.stringify(filters));
-  }
-}
+const getCustomers = () => getStored<Customer>(CUSTOMERS_KEY, INITIAL_CUSTOMERS);
+const setCustomers = (data: Customer[]) => setStored(CUSTOMERS_KEY, data);
+const getFilters = () => getStored<SavedFilter>(FILTERS_KEY, INITIAL_SAVED_FILTERS);
+const setFilters = (data: SavedFilter[]) => setStored(FILTERS_KEY, data);
 
 export interface GetCustomersParams {
   criteria?: Partial<FilterCriteria>;
@@ -73,10 +60,9 @@ export interface GetCustomersResult {
 export const customerService = {
   async getCustomers(params: GetCustomersParams = {}): Promise<GetCustomersResult> {
     await delay();
-    let data = getStoredCustomers();
+    let data = getCustomers();
 
     const availableCompanies = Array.from(new Set(data.map((c) => c.company))).sort();
-
     const { criteria, page = 1, pageSize = 10, sortBy = "order", sortOrder = "asc" } = params;
 
     if (criteria) {
@@ -90,29 +76,22 @@ export const customerService = {
             c.phone.includes(query)
         );
       }
-
-      if (criteria.statuses && criteria.statuses.length > 0) {
-        data = data.filter((c) => criteria.statuses?.includes(c.status));
+      if (criteria.statuses?.length) {
+        data = data.filter((c) => criteria.statuses!.includes(c.status));
       }
-
-      if (criteria.companies && criteria.companies.length > 0) {
-        data = data.filter((c) => criteria.companies?.includes(c.company));
+      if (criteria.companies?.length) {
+        data = data.filter((c) => criteria.companies!.includes(c.company));
       }
-
       if (criteria.phone?.trim()) {
-        const phoneQuery = criteria.phone.trim();
-        data = data.filter((c) => c.phone.includes(phoneQuery));
+        data = data.filter((c) => c.phone.includes(criteria.phone!.trim()));
       }
-
       if (criteria.email?.trim()) {
         const emailQuery = criteria.email.trim().toLowerCase();
         data = data.filter((c) => c.email.toLowerCase().includes(emailQuery));
       }
-
       if (criteria.dateFrom) {
         data = data.filter((c) => c.lastContact >= criteria.dateFrom!);
       }
-
       if (criteria.dateTo) {
         data = data.filter((c) => c.lastContact <= criteria.dateTo!);
       }
@@ -122,15 +101,9 @@ export const customerService = {
       if (sortBy === "order") {
         return sortOrder === "asc" ? a.order - b.order : b.order - a.order;
       }
-
-      let valA = a[sortBy] || "";
-      let valB = b[sortBy] || "";
-
-      if (sortBy === "name" || sortBy === "email" || sortBy === "company") {
-        valA = (valA as string).toLowerCase();
-        valB = (valB as string).toLowerCase();
-      }
-
+      const isText = sortBy === "name" || sortBy === "email" || sortBy === "company";
+      const valA = isText ? (a[sortBy] as string).toLowerCase() : ((a[sortBy] ?? "") as string);
+      const valB = isText ? (b[sortBy] as string).toLowerCase() : ((b[sortBy] ?? "") as string);
       if (valA < valB) return sortOrder === "asc" ? -1 : 1;
       if (valA > valB) return sortOrder === "asc" ? 1 : -1;
       return a.order - b.order;
@@ -139,10 +112,9 @@ export const customerService = {
     const total = data.length;
     const totalPages = Math.ceil(total / pageSize) || 1;
     const startIndex = (page - 1) * pageSize;
-    const paginatedCustomers = data.slice(startIndex, startIndex + pageSize);
 
     return {
-      customers: paginatedCustomers,
+      customers: data.slice(startIndex, startIndex + pageSize),
       total,
       totalPages,
       availableCompanies,
@@ -151,52 +123,34 @@ export const customerService = {
 
   async getCustomerById(id: string): Promise<Customer | null> {
     await delay();
-    const data = getStoredCustomers();
-    return data.find((c) => c.id === id) || null;
+    return getCustomers().find((c) => c.id === id) ?? null;
   },
 
-  async createCustomer(payload: Omit<Customer, "id" | "createdAt" | "order" | "notes"> & { notes?: string }): Promise<Customer> {
+  async createCustomer(payload: CreateCustomerPayload): Promise<Customer> {
     await delay();
-    const data = getStoredCustomers();
-    const newId = `cust-${Date.now()}`;
+    const data = getCustomers();
     const newOrder = data.length > 0 ? Math.max(...data.map((c) => c.order)) + 1 : 1;
 
+    const { notes, ...rest } = payload;
     const newCustomer: Customer = {
-      id: newId,
-      name: payload.name,
-      email: payload.email,
-      phone: payload.phone,
-      company: payload.company,
-      status: payload.status,
-      avatar: payload.avatar || `https://api.dicebear.com/7.x/avataaars/svg?seed=${encodeURIComponent(payload.name)}`,
-      lastContact: payload.lastContact || new Date().toISOString().split("T")[0],
-      notes: payload.notes
-        ? [{ id: `note-${Date.now()}`, text: payload.notes, createdAt: new Date().toISOString() }]
+      ...rest,
+      id: `cust-${Date.now()}`,
+      avatar: rest.avatar ?? `https://api.dicebear.com/7.x/avataaars/svg?seed=${encodeURIComponent(rest.name)}`,
+      lastContact: rest.lastContact ?? new Date().toISOString().split("T")[0],
+      notes: notes?.trim()
+        ? [{ id: `note-${Date.now()}`, text: notes.trim(), createdAt: new Date().toISOString() }]
         : [],
       createdAt: new Date().toISOString().split("T")[0],
       order: newOrder,
     };
 
-    const updated = [newCustomer, ...data];
-    setStoredCustomers(updated);
+    setCustomers([newCustomer, ...data]);
     return newCustomer;
   },
 
-  async updateCustomer(
-    id: string,
-    payload: {
-      name?: string;
-      email?: string;
-      phone?: string;
-      company?: string;
-      status?: CustomerStatus;
-      lastContact?: string;
-      avatar?: string;
-      notes?: string;
-    }
-  ): Promise<Customer> {
+  async updateCustomer(id: string, payload: UpdateCustomerPayload): Promise<Customer> {
     await delay();
-    const data = getStoredCustomers();
+    const data = getCustomers();
     const index = data.findIndex((c) => c.id === id);
     if (index === -1) throw new Error("Customer not found");
 
@@ -205,99 +159,69 @@ export const customerService = {
       ? [{ id: `note-${Date.now()}`, text: payload.notes.trim(), createdAt: new Date().toISOString() }, ...current.notes]
       : current.notes;
 
-    const updatedCustomer: Customer = {
-      ...current,
-      name: payload.name ?? current.name,
-      email: payload.email ?? current.email,
-      phone: payload.phone ?? current.phone,
-      company: payload.company ?? current.company,
-      status: payload.status ?? current.status,
-      lastContact: payload.lastContact ?? current.lastContact,
-      avatar: payload.avatar ?? current.avatar,
-      notes: newNotes,
-    };
-
-    data[index] = updatedCustomer;
-    setStoredCustomers(data);
-    return updatedCustomer;
+    const { notes: _, ...fields } = payload;
+    data[index] = { ...current, ...fields, notes: newNotes };
+    setCustomers(data);
+    return data[index];
   },
 
   async addNote(customerId: string, noteText: string): Promise<Customer> {
     await delay();
-    const data = getStoredCustomers();
+    const data = getCustomers();
     const customer = data.find((c) => c.id === customerId);
     if (!customer) throw new Error("Customer not found");
 
-    const newNote = {
-      id: `note-${Date.now()}`,
-      text: noteText,
-      createdAt: new Date().toISOString(),
-    };
-
-    customer.notes = [newNote, ...customer.notes];
-    setStoredCustomers(data);
+    customer.notes = [
+      { id: `note-${Date.now()}`, text: noteText, createdAt: new Date().toISOString() },
+      ...customer.notes,
+    ];
+    setCustomers(data);
     return customer;
   },
 
   async deleteCustomer(id: string): Promise<void> {
     await delay();
-    const data = getStoredCustomers();
-    const updated = data.filter((c) => c.id !== id);
-    setStoredCustomers(updated);
+    setCustomers(getCustomers().filter((c) => c.id !== id));
   },
 
   async bulkDeleteCustomers(ids: string[]): Promise<void> {
     await delay();
-    const data = getStoredCustomers();
-    const updated = data.filter((c) => !ids.includes(c.id));
-    setStoredCustomers(updated);
+    setCustomers(getCustomers().filter((c) => !ids.includes(c.id)));
   },
 
   async bulkUpdateStatus(ids: string[], status: CustomerStatus): Promise<void> {
     await delay();
-    const data = getStoredCustomers();
-    const updated = data.map((c) => (ids.includes(c.id) ? { ...c, status } : c));
-    setStoredCustomers(updated);
+    setCustomers(getCustomers().map((c) => (ids.includes(c.id) ? { ...c, status } : c)));
   },
 
   async reorderCustomers(reorderedIds: string[]): Promise<void> {
     await delay();
-    const data = getStoredCustomers();
-    const idToOrderMap = new Map(reorderedIds.map((id, index) => [id, index + 1]));
-
-    const updated = data.map((c) => {
-      if (idToOrderMap.has(c.id)) {
-        return { ...c, order: idToOrderMap.get(c.id)! };
-      }
-      return c;
-    });
-
-    setStoredCustomers(updated);
+    const orderMap = new Map(reorderedIds.map((id, i) => [id, i + 1]));
+    setCustomers(
+      getCustomers().map((c) => (orderMap.has(c.id) ? { ...c, order: orderMap.get(c.id)! } : c))
+    );
   },
 
   async getSavedFilters(): Promise<SavedFilter[]> {
     await delay();
-    return getStoredFilters();
+    return getFilters();
   },
 
   async saveFilter(name: string, criteria: FilterCriteria): Promise<SavedFilter> {
     await delay();
-    const filters = getStoredFilters();
+    const filters = getFilters();
     const newFilter: SavedFilter = {
       id: `sf-${Date.now()}`,
       name,
       criteria,
       order: filters.length + 1,
     };
-    const updated = [...filters, newFilter];
-    setStoredFilters(updated);
+    setFilters([...filters, newFilter]);
     return newFilter;
   },
 
   async deleteSavedFilter(id: string): Promise<void> {
     await delay();
-    const filters = getStoredFilters();
-    const updated = filters.filter((f) => f.id !== id);
-    setStoredFilters(updated);
+    setFilters(getFilters().filter((f) => f.id !== id));
   },
 };

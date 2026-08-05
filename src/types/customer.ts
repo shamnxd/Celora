@@ -39,3 +39,11 @@ export interface SavedFilter {
 
 export type SortField = "name" | "email" | "lastContact" | "company" | "order";
 export type SortOrder = "asc" | "desc";
+
+export type CreateCustomerPayload = Omit<Customer, "id" | "createdAt" | "order" | "notes"> & {
+  notes?: string;
+};
+
+export type UpdateCustomerPayload = Partial<
+  Pick<Customer, "name" | "email" | "phone" | "company" | "status" | "lastContact" | "avatar">
+> & { notes?: string };

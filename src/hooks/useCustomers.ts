@@ -1,7 +1,7 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { customerService, GetCustomersParams, GetCustomersResult } from "../services/customerService";
-import { Customer, CustomerStatus, FilterCriteria } from "../types/customer";
+import { Customer, CustomerStatus, FilterCriteria, CreateCustomerPayload, UpdateCustomerPayload } from "../types/customer";
 
 export const customerKeys = {
   all: ["customers"] as const,
@@ -22,8 +22,7 @@ export function useCustomers(params: GetCustomersParams = {}) {
   });
 
   const createMutation = useMutation({
-    mutationFn: (data: Omit<Customer, "id" | "createdAt" | "order" | "notes"> & { notes?: string }) =>
-      customerService.createCustomer(data),
+    mutationFn: (data: CreateCustomerPayload) => customerService.createCustomer(data),
     onSuccess: (newCustomer) => {
       queryClient.invalidateQueries({ queryKey: customerKeys.all });
       toast.success(`Customer "${newCustomer.name}" created successfully`);
@@ -34,74 +33,150 @@ export function useCustomers(params: GetCustomersParams = {}) {
   });
 
   const updateMutation = useMutation({
-    mutationFn: ({
-      id,
-      payload,
-    }: {
-      id: string;
-      payload: {
-        name?: string;
-        email?: string;
-        phone?: string;
-        company?: string;
-        status?: CustomerStatus;
-        lastContact?: string;
-        avatar?: string;
-        notes?: string;
-      };
-    }) => customerService.updateCustomer(id, payload),
+    mutationFn: ({ id, payload }: { id: string; payload: UpdateCustomerPayload }) =>
+      customerService.updateCustomer(id, payload),
+    onMutate: async ({ id, payload }) => {
+      await queryClient.cancelQueries({ queryKey: customerKeys.list(params) });
+      const previousData = queryClient.getQueryData<GetCustomersResult>(customerKeys.list(params));
+      if (previousData) {
+        queryClient.setQueryData<GetCustomersResult>(customerKeys.list(params), {
+          ...previousData,
+          customers: previousData.customers.map((c) =>
+            c.id === id ? { ...c, ...payload, notes: c.notes } : c
+          ),
+        });
+      }
+      return { previousData };
+    },
     onSuccess: (updated) => {
-      queryClient.invalidateQueries({ queryKey: customerKeys.all });
       toast.success(`Customer "${updated.name}" updated successfully`);
     },
-    onError: (err: Error) => {
+    onError: (err: Error, _, context) => {
+      if (context?.previousData) queryClient.setQueryData(customerKeys.list(params), context.previousData);
       toast.error(err.message || "Failed to update customer");
+    },
+    onSettled: () => {
+      queryClient.invalidateQueries({ queryKey: customerKeys.all });
     },
   });
 
   const addNoteMutation = useMutation({
     mutationFn: ({ customerId, text }: { customerId: string; text: string }) =>
       customerService.addNote(customerId, text),
+    onMutate: async ({ customerId, text }) => {
+      await queryClient.cancelQueries({ queryKey: customerKeys.list(params) });
+      const previousData = queryClient.getQueryData<GetCustomersResult>(customerKeys.list(params));
+      if (previousData) {
+        queryClient.setQueryData<GetCustomersResult>(customerKeys.list(params), {
+          ...previousData,
+          customers: previousData.customers.map((c) =>
+            c.id === customerId
+              ? {
+                  ...c,
+                  notes: [
+                    {
+                      id: `note-temp-${Date.now()}`,
+                      text,
+                      createdAt: new Date().toISOString(),
+                    },
+                    ...c.notes,
+                  ],
+                }
+              : c
+          ),
+        });
+      }
+      return { previousData };
+    },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: customerKeys.all });
       toast.success("Note added successfully");
     },
-    onError: (err: Error) => {
+    onError: (err: Error, _, context) => {
+      if (context?.previousData) queryClient.setQueryData(customerKeys.list(params), context.previousData);
       toast.error(err.message || "Failed to add note");
+    },
+    onSettled: () => {
+      queryClient.invalidateQueries({ queryKey: customerKeys.all });
     },
   });
 
   const deleteMutation = useMutation({
     mutationFn: (id: string) => customerService.deleteCustomer(id),
+    onMutate: async (id) => {
+      await queryClient.cancelQueries({ queryKey: customerKeys.list(params) });
+      const previousData = queryClient.getQueryData<GetCustomersResult>(customerKeys.list(params));
+      if (previousData) {
+        queryClient.setQueryData<GetCustomersResult>(customerKeys.list(params), {
+          ...previousData,
+          customers: previousData.customers.filter((c) => c.id !== id),
+          total: previousData.total - 1,
+        });
+      }
+      return { previousData };
+    },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: customerKeys.all });
       toast.success("Customer removed successfully");
     },
-    onError: (err: Error) => {
+    onError: (err: Error, _, context) => {
+      if (context?.previousData) queryClient.setQueryData(customerKeys.list(params), context.previousData);
       toast.error(err.message || "Failed to delete customer");
+    },
+    onSettled: () => {
+      queryClient.invalidateQueries({ queryKey: customerKeys.all });
     },
   });
 
   const bulkDeleteMutation = useMutation({
     mutationFn: (ids: string[]) => customerService.bulkDeleteCustomers(ids),
+    onMutate: async (ids) => {
+      await queryClient.cancelQueries({ queryKey: customerKeys.list(params) });
+      const previousData = queryClient.getQueryData<GetCustomersResult>(customerKeys.list(params));
+      if (previousData) {
+        queryClient.setQueryData<GetCustomersResult>(customerKeys.list(params), {
+          ...previousData,
+          customers: previousData.customers.filter((c) => !ids.includes(c.id)),
+          total: previousData.total - ids.length,
+        });
+      }
+      return { previousData };
+    },
     onSuccess: (_, ids) => {
-      queryClient.invalidateQueries({ queryKey: customerKeys.all });
       toast.success(`Deleted ${ids.length} selected customers`);
     },
-    onError: (err: Error) => {
+    onError: (err: Error, _, context) => {
+      if (context?.previousData) queryClient.setQueryData(customerKeys.list(params), context.previousData);
       toast.error(err.message || "Failed to bulk delete customers");
+    },
+    onSettled: () => {
+      queryClient.invalidateQueries({ queryKey: customerKeys.all });
     },
   });
 
   const bulkUpdateStatusMutation = useMutation({
     mutationFn: ({ ids, status }: { ids: string[]; status: CustomerStatus }) =>
       customerService.bulkUpdateStatus(ids, status),
+    onMutate: async ({ ids, status }) => {
+      await queryClient.cancelQueries({ queryKey: customerKeys.list(params) });
+      const previousData = queryClient.getQueryData<GetCustomersResult>(customerKeys.list(params));
+      if (previousData) {
+        queryClient.setQueryData<GetCustomersResult>(customerKeys.list(params), {
+          ...previousData,
+          customers: previousData.customers.map((c) =>
+            ids.includes(c.id) ? { ...c, status } : c
+          ),
+        });
+      }
+      return { previousData };
+    },
     onSuccess: (_, { ids, status }) => {
-      queryClient.invalidateQueries({ queryKey: customerKeys.all });
       toast.success(`Updated status for ${ids.length} customers to ${status}`);
     },
-    onError: (err: Error) => {
+    onError: (err: Error, _, context) => {
+      if (context?.previousData) queryClient.setQueryData(customerKeys.list(params), context.previousData);
       toast.error(err.message || "Failed to update customer status");
+    },
+    onSettled: () => {
+      queryClient.invalidateQueries({ queryKey: customerKeys.all });
     },
   });
 
