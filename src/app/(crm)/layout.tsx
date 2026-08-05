@@ -47,9 +47,9 @@ function ThemeToggle() {
       aria-label="Toggle theme"
     >
       {theme === "dark" ? (
-        <Sun className="w-4 h-4 text-[#F89B2D]" />
+        <Sun className="w-5 h-5 text-[#F89B2D]" />
       ) : (
-        <Moon className="w-4 h-4" />
+        <Moon className="w-5 h-5" />
       )}
     </button>
   );
@@ -145,14 +145,16 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
       {/* Main Container */}
       <div className="flex-1 flex flex-col h-full overflow-hidden bg-white">
         {/* Fixed Header */}
-        <header className="h-16 bg-white border-b border-[#EFE7DD] px-8 flex items-center justify-between flex-shrink-0">
-          <h2 className="text-lg font-semibold text-[#111111]">
-            CRM Dashboard
-          </h2>
+        <header className="h-16 bg-white border-b border-[#EFE7DD] flex items-center flex-shrink-0">
+          <div className="w-full max-w-[1280px] mx-auto px-8 flex items-center justify-between">
+            <h2 className="text-lg font-semibold text-[#111111]">
+              CRM Dashboard
+            </h2>
 
-          <div className="flex items-center gap-3">
-            <ThemeToggle />
-            <ProfileDropdown />
+            <div className="flex items-center gap-3">
+              <ThemeToggle />
+              <ProfileDropdown />
+            </div>
           </div>
         </header>
 
