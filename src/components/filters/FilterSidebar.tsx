@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { format } from "date-fns";
 import { X, RotateCcw, SlidersHorizontal, Save, Tag, Phone, Mail, Calendar as CalendarIcon, Check, Trash2 } from "lucide-react";
 import { FilterCriteria, CustomerStatus } from "../../types/customer";
 import { Checkbox } from "../ui/checkbox";
@@ -95,7 +96,6 @@ export function FilterSidebar({
         showCloseButton={false}
         className="w-full sm:max-w-md bg-white dark:bg-[#1E1E1E] text-[#111111] dark:text-[#F5F5F5] border-l border-[#EFE7DD] dark:border-[#2A2A2A] p-0 flex flex-col h-full shadow-2xl focus:outline-none"
       >
-        {/* Header */}
         <SheetHeader className="p-5 border-b border-[#EFE7DD] dark:border-[#2A2A2A] flex flex-row items-center justify-between space-y-0 flex-shrink-0 bg-white dark:bg-[#1E1E1E]">
           <div className="flex items-center gap-2">
             <SlidersHorizontal className="w-5 h-5 text-[#F89B2D]" />
@@ -123,7 +123,6 @@ export function FilterSidebar({
           </div>
         </SheetHeader>
 
-        {/* Save Filter Preset Inline Card (Opens right under Save Filter button) */}
         {saveModalOpen && (
           <div className="px-5 pt-4 pb-2 bg-white dark:bg-[#1E1E1E] animate-in fade-in-50 slide-in-from-top-2 duration-200 flex-shrink-0">
             <form onSubmit={handleSaveFilterSubmit} className="space-y-3">
@@ -158,9 +157,7 @@ export function FilterSidebar({
           </div>
         )}
 
-        {/* Scrollable Filter Body */}
         <div className="flex-1 overflow-y-auto px-5 pb-5 pt-3 space-y-5">
-          {/* Status Section */}
           <div className="space-y-2">
             <div className="flex items-center justify-between">
               <label className="text-[11px] font-bold text-[#7A7A7A] dark:text-neutral-400 uppercase tracking-wider">
@@ -194,7 +191,6 @@ export function FilterSidebar({
             </div>
           </div>
 
-          {/* Company Filter Section */}
           <div className="space-y-2 pt-3.5 border-t border-[#EFE7DD] dark:border-[#2A2A2A]">
             <label className="text-[11px] font-bold text-[#7A7A7A] dark:text-neutral-400 uppercase tracking-wider block">
               Company
@@ -268,7 +264,6 @@ export function FilterSidebar({
             </div>
           </div>
 
-          {/* Date Range Section */}
           <div className="space-y-2 pt-3.5 border-t border-[#EFE7DD] dark:border-[#2A2A2A]">
             <label className="text-[11px] font-bold text-[#7A7A7A] dark:text-neutral-400 uppercase tracking-wider block">
               Last Contact Date Range
@@ -284,11 +279,11 @@ export function FilterSidebar({
                   <PopoverContent className="w-auto p-0 bg-white dark:bg-[#1E1E1E] border border-[#EFE7DD] dark:border-[#2A2A2A] text-[#111111] dark:text-[#F5F5F5] rounded-lg shadow-xl" align="start">
                     <Calendar
                       mode="single"
-                      selected={localCriteria.dateFrom ? new Date(localCriteria.dateFrom) : undefined}
+                      selected={localCriteria.dateFrom ? new Date(localCriteria.dateFrom + "T00:00:00") : undefined}
                       onSelect={(date) =>
                         setLocalCriteria({
                           ...localCriteria,
-                          dateFrom: date ? date.toISOString().split("T")[0] : "",
+                          dateFrom: date ? format(date, "yyyy-MM-dd") : "",
                         })
                       }
                       className="bg-white dark:bg-[#1E1E1E] text-[#111111] dark:text-[#F5F5F5] rounded-lg"
@@ -307,11 +302,11 @@ export function FilterSidebar({
                   <PopoverContent className="w-auto p-0 bg-white dark:bg-[#1E1E1E] border border-[#EFE7DD] dark:border-[#2A2A2A] text-[#111111] dark:text-[#F5F5F5] rounded-lg shadow-xl" align="start">
                     <Calendar
                       mode="single"
-                      selected={localCriteria.dateTo ? new Date(localCriteria.dateTo) : undefined}
+                      selected={localCriteria.dateTo ? new Date(localCriteria.dateTo + "T00:00:00") : undefined}
                       onSelect={(date) =>
                         setLocalCriteria({
                           ...localCriteria,
-                          dateTo: date ? date.toISOString().split("T")[0] : "",
+                          dateTo: date ? format(date, "yyyy-MM-dd") : "",
                         })
                       }
                       className="bg-white dark:bg-[#1E1E1E] text-[#111111] dark:text-[#F5F5F5] rounded-lg"
@@ -322,7 +317,6 @@ export function FilterSidebar({
             </div>
           </div>
 
-          {/* Field Specific Filters Section */}
           <div className="space-y-3 pt-3.5 border-t border-[#EFE7DD] dark:border-[#2A2A2A]">
             <div>
               <label className="text-[11px] font-bold text-[#7A7A7A] dark:text-neutral-400 uppercase tracking-wider block mb-1">
@@ -361,7 +355,6 @@ export function FilterSidebar({
             </div>
           </div>
 
-          {/* Saved Filter Presets List */}
           {savedFilters.length > 0 && (
             <div className="space-y-2 pt-3.5 border-t border-[#EFE7DD] dark:border-[#2A2A2A]">
               <label className="text-[11px] font-bold text-[#7A7A7A] dark:text-neutral-400 uppercase tracking-wider block">
@@ -401,7 +394,6 @@ export function FilterSidebar({
           )}
         </div>
 
-        {/* Footer Actions */}
         <div className="p-5 border-t border-[#EFE7DD] dark:border-[#2A2A2A] bg-white dark:bg-[#1E1E1E] flex items-center gap-3 flex-shrink-0">
           <Button
             type="button"
