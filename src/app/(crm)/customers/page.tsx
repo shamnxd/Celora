@@ -80,7 +80,6 @@ export default function CustomersPage() {
 
   return (
     <div className="space-y-6 pb-12">
-      {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-[#111111] dark:text-[#F5F5F5]">
@@ -109,7 +108,6 @@ export default function CustomersPage() {
         </div>
       </div>
 
-      {/* Filter Sidebar Drawer */}
       <FilterSidebar
         isOpen={ui.filterSidebarOpen}
         onClose={ui.closeFilters}
@@ -122,7 +120,6 @@ export default function CustomersPage() {
         onDeleteSavedFilter={deleteFilter}
       />
 
-      {/* Data Table */}
       <CustomerTable
         customers={customers}
         isLoading={isLoading}
@@ -158,7 +155,6 @@ export default function CustomersPage() {
         }}
       />
 
-      {/* Bulk Action Floating Bar */}
       <BulkActionBar
         selectedCount={ui.selectedIds.length}
         onClearSelection={ui.clearSelection}
@@ -173,7 +169,6 @@ export default function CustomersPage() {
         onBulkDelete={ui.openBulkDelete}
       />
 
-      {/* Separate View Customer Modal & Forms */}
       {(() => {
         const activeCustomer = customers.find((c) => c.id === ui.selectedCustomer?.id) || ui.selectedCustomer;
         return (
@@ -192,7 +187,6 @@ export default function CustomersPage() {
               }}
             />
 
-            {/* Add / Edit Customer Form Dialog */}
             <CustomerModal
               isOpen={ui.activeModal === "add" || ui.activeModal === "edit"}
               onClose={ui.closeModal}
@@ -205,7 +199,6 @@ export default function CustomersPage() {
         );
       })()}
 
-      {/* Confirm Single Delete Modal */}
       <DeleteConfirmDialog
         isOpen={ui.activeModal === "delete"}
         onClose={ui.closeModal}
@@ -215,7 +208,6 @@ export default function CustomersPage() {
         isDeleting={isDeleting}
       />
 
-      {/* Confirm Bulk Delete Modal */}
       <DeleteConfirmDialog
         isOpen={ui.activeModal === "bulkDelete"}
         onClose={ui.closeModal}

@@ -106,7 +106,6 @@ export default function OverviewDashboardPage() {
         </div>
       </div>
 
-      {/* Customer View Details Modal */}
       {(() => {
         const activeCustomer = customers.find((c) => c.id === selectedCustomer?.id) || selectedCustomer;
         return (
